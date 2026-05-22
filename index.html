@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POLYGON Defence — Концепція медіастартапу</title>
+<style>
+:root{
+ --bg:#070C18;--bg2:#0D1626;--bg3:#111D35;--bg4:#162240;
+ --cyan:#00D2FF;--amber:#F59E0B;--green:#22C55E;--red:#EF4444;
+ --text:#E8EDF5;--sub:#8B9BB4;--border:#1E2D4A;
+ --w:900px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:11pt;line-height:1.65}
+
+/* ── PDF PAGE ── */
+.pdf-page{
+ max-width:var(--w);margin:0 auto;
+ padding:40px 50px;
+ min-height:297mm;
+ position:relative;
+ border-bottom:1px solid var(--border);
+}
+.pdf-page:last-child{border-bottom:none}
+
+/* ── PRINT RULES ── */
+@media print{
+ @page{size:A4;margin:15mm 18mm 15mm 20mm}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+ body{background:var(--bg)!important;color:var(--text)!important}
+ .pdf-page{
+ page-break-after:always;
+ clear:both;
+ border-bottom:none;
+ max-width:100%;
+ padding:0;
+ min-height:unset;
+ background:var(--bg)!important;
+ }
+ .pdf-page:last-child{page-break-after:avoid}
+ .no-break{page-break-inside:avoid}
+}
+
+/* ── COVER ── */
+.cover-page{background:linear-gradient(135deg,#040810 0%,#070C18 55%,#0A1628 100%);min-height:297mm;display:flex;flex-direction:column;justify-content:space-between;padding:60px 50px}
+.cover-hex{font-size:5rem;font-weight:900;color:var(--cyan);letter-spacing:-.03em;line-height:1;margin-bottom:8px}
+.cover-sub-title{font-size:1.05rem;color:var(--sub);text-transform:uppercase;letter-spacing:.18em;margin-bottom:48px}
+.cover-tagline{font-size:1.35rem;color:var(--text);max-width:560px;line-height:1.55;border-left:4px solid var(--cyan);padding-left:20px;margin-bottom:40px}
+.cover-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:40px}
+.cm-item{border:1px solid var(--border);border-radius:8px;padding:18px 14px;background:rgba(0,210,255,.04)}
+.cm-num{font-size:1.7rem;font-weight:800;color:var(--cyan);line-height:1}
+.cm-label{font-size:.7rem;color:var(--sub);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.cover-footer{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--border);padding-top:24px}
+.cover-meta{font-size:.78rem;color:var(--sub);line-height:1.6}
+.cover-badge{background:var(--cyan);color:#000;padding:6px 16px;border-radius:4px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+
+/* ── SECTION HEADER ── */
+.section-header{background:var(--bg2);border-left:4px solid var(--cyan);padding:18px 22px;margin-bottom:28px;border-radius:0 6px 6px 0}
+.sh-num{font-size:.72rem;color:var(--sub);text-transform:uppercase;letter-spacing:.15em;margin-bottom:4px}
+.sh-title{font-size:1.3rem;font-weight:700;color:var(--text)}
+.sh-sub{font-size:.8rem;color:var(--amber);margin-top:3px}
+
+/* ── PAGE HEADER strip ── */
+.page-strip{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:22px}
+.ps-project{font-size:.72rem;color:var(--sub);text-transform:uppercase;letter-spacing:.12em}
+.ps-page{font-size:.72rem;color:var(--sub)}
+.ps-section{font-size:.72rem;color:var(--cyan);font-weight:600}
+
+/* ── TYPOGRAPHY ── */
+h2{font-size:1.05rem;color:var(--cyan);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 10px;border-left:3px solid var(--cyan);padding-left:10px}
+h3{font-size:.9rem;color:var(--amber);margin:16px 0 8px;font-weight:700}
+p{font-size:.88rem;color:var(--text);line-height:1.72;margin-bottom:10px}
+ul,ol{padding-left:1.3rem;margin-bottom:10px}
+li{font-size:.85rem;color:var(--text);line-height:1.65;padding:.15rem 0}
+strong{color:var(--text);font-weight:700}
+
+/* ── TABLES ── */
+table{width:100%;border-collapse:collapse;font-size:.78rem;margin:10px 0}
+th{background:var(--bg3);color:var(--cyan);padding:7px 9px;text-align:left;border-bottom:2px solid var(--border);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+td{padding:6px 9px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}
+tr:hover td{background:var(--bg2)}
+
+/* ── CARDS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:12px 0}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:14px}
+.card-cyan{border-color:rgba(0,210,255,.35);background:rgba(0,210,255,.04)}
+.card-amber{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.04)}
+.card-green{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.04)}
+.card-red{border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.04)}
+.card-title{font-size:.78rem;color:var(--cyan);text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:8px}
+.card-amber .card-title{color:var(--amber)}
+.card-green .card-title{color:var(--green)}
+.card-red .card-title{color:var(--red)}
+
+/* ── BADGES ── */
+.metric-badge{display:inline-block;padding:.15rem .45rem;border-radius:4px;font-weight:700;font-size:.75rem}
+.mb-c{background:rgba(0,210,255,.15);color:var(--cyan)}
+.mb-a{background:rgba(245,158,11,.15);color:var(--amber)}
+.mb-g{background:rgba(34,197,94,.15);color:var(--green)}
+.mb-r{background:rgba(239,68,68,.15);color:var(--red)}
+
+/* ── KPI BLOCKS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.kpi-block{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:14px;text-align:center}
+.kpi-num{font-size:1.6rem;font-weight:800;color:var(--cyan);line-height:1.1}
+.kpi-num-a{color:var(--amber)}
+.kpi-num-g{color:var(--green)}
+.kpi-label{font-size:.7rem;color:var(--sub);margin-top:4px;line-height:1.3}
+
+/* ── BLOCKQUOTE ── */
+blockquote{border-left:4px solid var(--cyan);padding:12px 18px;background:var(--bg2);border-radius:0 7px 7px 0;margin:14px 0;font-style:italic;font-size:.9rem}
+
+/* ── MISC ── */
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:.2rem .6rem;font-size:.7rem;color:var(--sub)}
+.phase-badge{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.ph-1{background:rgba(0,210,255,.15);color:var(--cyan)}
+.ph-2{background:rgba(245,158,11,.15);color:var(--amber)}
+.ph-3{background:rgba(34,197,94,.15);color:var(--green)}
+.warn{color:var(--red);font-weight:600}
+.accent{color:var(--cyan);font-weight:700}
+.gap-sm{margin-top:8px}
+
+/* ══════════════════════════════════════════════════
+   MOCKUP — загальні обгортки
+══════════════════════════════════════════════════ */
+.mockup-section{margin:28px 0 20px;page-break-inside:avoid}
+.mockup-intro{font-size:.82rem;color:var(--sub);line-height:1.65;margin-bottom:16px;max-width:680px}
+h3.mockup-h{font-size:.88rem;color:var(--amber);font-weight:700;margin:20px 0 6px;letter-spacing:.01em}
+
+/* ══════════════════════════════════════════════════
+   TELEGRAM MOCKUP
+══════════════════════════════════════════════════ */
+.tg-phone{
+  max-width:360px;margin:0 auto;
+  background:#0a0f1e;
+  border:2px solid var(--border);
+  border-radius:32px;
+  overflow:hidden;
+  box-shadow:0 0 0 6px #050810, 0 16px 48px rgba(0,0,0,.7);
+  position:relative;
+}
+.tg-notch{
+  height:24px;background:#050810;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;font-size:.55rem;color:var(--sub);
+}
+.tg-notch-pill{
+  width:60px;height:6px;background:var(--border);
+  border-radius:3px;position:absolute;left:50%;transform:translateX(-50%);
+}
+.tg-status-icons{display:flex;gap:4px;align-items:center}
+.tg-bar{width:3px;background:var(--sub);border-radius:1px}
+.tg-bar:nth-child(1){height:5px}
+.tg-bar:nth-child(2){height:8px}
+.tg-bar:nth-child(3){height:11px}
+.tg-bar:nth-child(4){height:7px}
+
+.tg-header{
+  background:var(--bg3);
+  padding:9px 14px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.tg-back{font-size:.9rem;color:var(--cyan);margin-right:2px;cursor:pointer}
+.tg-avatar{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#003c5a 0%,var(--cyan) 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;font-weight:800;color:#000;letter-spacing:-.02em;
+}
+.tg-chan-info{flex:1;min-width:0}
+.tg-chan-name{font-size:.82rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-chan-sub{font-size:.64rem;color:var(--sub);margin-top:1px}
+.tg-more{font-size:.9rem;color:var(--sub);padding-left:8px}
+
+.tg-body{
+  background:var(--bg);
+  padding:10px 8px 10px;
+  display:flex;flex-direction:column;gap:8px;
+  min-height:220px;
+}
+/* date separator */
+.tg-date-sep{
+  text-align:center;font-size:.6rem;color:var(--sub);
+  background:rgba(14,22,40,.8);display:inline-block;
+  margin:0 auto;padding:.2rem .7rem;border-radius:10px;align-self:center;
+}
+
+/* message bubble */
+.tg-msg{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:10px 10px 10px 2px;
+  padding:9px 11px 7px;
+  max-width:100%;
+}
+.tg-msg-badge{
+  display:inline-block;font-size:.6rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;color:#000;
+  background:var(--cyan);border-radius:3px;
+  padding:.1rem .4rem;margin-bottom:6px;
+}
+.tg-msg-badge.amber{background:var(--amber)}
+.tg-img-ph{
+  width:100%;height:72px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:6px;margin:7px 0;overflow:hidden;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.tg-img-ph::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    -45deg,
+    transparent,transparent 6px,
+    rgba(0,210,255,.035) 6px,rgba(0,210,255,.035) 12px
+  );
+}
+.tg-img-ph-label{
+  position:relative;z-index:1;font-size:.63rem;color:var(--sub);
+  display:flex;align-items:center;gap:5px;
+}
+.tg-img-icon{
+  width:16px;height:16px;border-radius:3px;
+  background:rgba(0,210,255,.15);border:1px solid rgba(0,210,255,.3);
+  display:flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--cyan);
+}
+.tg-msg-title{font-size:.78rem;font-weight:700;color:var(--text);line-height:1.45;margin-bottom:5px}
+.tg-msg-body{font-size:.74rem;color:var(--text);line-height:1.6}
+.tg-spec-list{list-style:none;padding:0;margin:5px 0 4px}
+.tg-spec-list li{
+  font-size:.72rem;color:var(--text);
+  padding:2px 0 2px 14px;position:relative;line-height:1.5;
+}
+.tg-spec-list li::before{
+  content:'▸';position:absolute;left:0;
+  color:var(--cyan);font-size:.7rem;
+}
+.tg-tags{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 4px}
+.tg-tg{
+  font-size:.64rem;font-weight:600;color:var(--cyan);
+  background:rgba(0,210,255,.1);border-radius:4px;
+  padding:.1rem .38rem;cursor:pointer;
+}
+.tg-msg-foot{
+  display:flex;justify-content:flex-end;align-items:center;
+  gap:8px;margin-top:4px;
+}
+.tg-views{font-size:.6rem;color:var(--sub)}
+.tg-time{font-size:.6rem;color:var(--sub)}
+.tg-check{font-size:.6rem;color:var(--cyan)}
+
+/* short second message */
+.tg-msg-s{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px 10px 10px 2px;padding:8px 11px 6px;
+  max-width:100%;
+}
+.tg-msg-s .tg-msg-body{font-size:.72rem}
+
+/* ══════════════════════════════════════════════════
+   WEBSITE MOCKUP
+══════════════════════════════════════════════════ */
+.web-frame{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+  box-shadow:0 6px 28px rgba(0,0,0,.45);
+}
+.web-chrome{
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:8px 14px;display:flex;align-items:center;gap:10px;
+}
+.web-dots{display:flex;gap:5px}
+.web-dot{width:9px;height:9px;border-radius:50%}
+.wd-r{background:#EF4444}.wd-y{background:#F59E0B}.wd-g{background:#22C55E}
+.web-url{
+  flex:1;background:var(--bg3);border:1px solid var(--border);
+  border-radius:5px;padding:3px 10px;font-size:.63rem;
+  color:var(--sub);text-align:center;
+}
+.web-nav-bar{
+  background:var(--bg3);border-bottom:1px solid var(--border);
+  padding:9px 20px;display:flex;align-items:center;
+  justify-content:space-between;
+}
+.web-logo{display:flex;align-items:baseline;gap:6px}
+.web-logo-hex{font-size:.9rem;font-weight:900;color:var(--cyan)}
+.web-logo-name{font-size:.88rem;font-weight:800;color:var(--text)}
+.web-logo-tag{font-size:.62rem;color:var(--sub);font-weight:400}
+.web-navlinks{display:flex;gap:18px;list-style:none;padding:0;margin:0}
+.web-navlinks li{font-size:.71rem;color:var(--sub);cursor:pointer;padding-bottom:2px}
+.web-navlinks li.wn-active{color:var(--cyan);font-weight:700;border-bottom:2px solid var(--cyan)}
+.web-hero{
+  padding:16px 20px 14px;
+  background:linear-gradient(110deg,var(--bg) 60%,rgba(0,210,255,.04) 100%);
+  border-bottom:1px solid var(--border);
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
+}
+.web-hero-inner{flex:1}
+.web-hero-eyebrow{font-size:.6rem;color:var(--amber);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:5px}
+.web-hero-title{font-size:.93rem;font-weight:800;color:var(--text);line-height:1.42;margin-bottom:7px}
+.web-hero-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.web-badge{
+  display:inline-block;font-size:.61rem;font-weight:700;
+  border-radius:4px;padding:.12rem .42rem;
+}
+.wb-c{background:rgba(0,210,255,.15);color:var(--cyan)}
+.wb-a{background:rgba(245,158,11,.15);color:var(--amber)}
+.wb-g{background:rgba(34,197,94,.15);color:var(--green)}
+.web-hero-reading{font-size:.62rem;color:var(--sub);margin-left:4px}
+.web-hero-thumb{
+  width:90px;height:58px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:6px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.web-hero-thumb::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(-45deg,transparent,transparent 5px,
+    rgba(0,210,255,.04) 5px,rgba(0,210,255,.04) 10px);
+}
+.web-hero-thumb-label{position:relative;z-index:1;font-size:.56rem;color:var(--sub);text-align:center;line-height:1.4;padding:4px}
+.web-content{padding:13px 20px 16px}
+.web-sec-label{
+  font-size:.65rem;color:var(--sub);text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:10px;
+  border-bottom:1px solid var(--border);padding-bottom:5px;
+}
+.web-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.web-card{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:7px;padding:10px 11px;
+}
+.wc-tag{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.wc-defence{color:var(--amber)}
+.wc-cyber{color:var(--red)}
+.wc-osint{color:var(--green)}
+.wc-title{font-size:.75rem;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:5px}
+.wc-meta{font-size:.61rem;color:var(--sub)}
+.wc-read{
+  font-size:.6rem;color:var(--sub);margin-top:6px;
+  padding-top:5px;border-top:1px solid var(--border);
+}
+
+
+/* === Топ-8 таблиця: 9 колонок — стиснений вигляд === */
+.top8-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+.top8-table {
+  font-size: .67rem;
+  width: 100%;
+  border-collapse: collapse;
+}
+.top8-table th,
+.top8-table td {
+  padding: 4px 5px;
+  white-space: normal;
+  word-wrap: break-word;
+  word-break: break-word;
+  min-width: 0;
+}
+.top8-table th {
+  white-space: normal;
+  word-wrap: break-word;
+  hyphens: auto;
+  max-width: 80px;
+  text-align: center;
+}
+.top8-table td:first-child,
+.top8-table th:first-child {
+  max-width: 110px;
+  text-align: left;
+}
+.top8-table td:last-child,
+.top8-table th:last-child {
+  max-width: 90px;
+}
+@media print {
+  .top8-wrap { overflow: visible; }
+  .top8-table { font-size: .62rem; }
+  .top8-table th, .top8-table td { padding: 3px 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="pdf-page cover-page">
+ <div>
+ <div class="cover-hex">⬡ POLYGON<br>Defence</div>
+ <div class="cover-sub-title">Концепція медіастартапу · Defence Tech · OSINT · Кібербезпека</div>
+ <div class="cover-tagline">Перше україномовне авторське аналітичне медіа на перетині оборонних технологій, розвідки відкритих джерел та кібербезпеки — з підтвердженою структурною нішею та bootstrap-моделлю монетизації від $15.</div>
+ <div class="cover-metrics">
+ <div class="cm-item"><div class="cm-num">0</div><div class="cm-label">Конкурентів у точній ніші Defence+Cyber+OSINT</div></div>
+ <div class="cm-item"><div class="cm-num">13 906</div><div class="cm-label">Постів проаналізовано (Wave3, 31 канал)</div></div>
+ <div class="cm-item"><div class="cm-num">$15</div><div class="cm-label">Стартовий бюджет (626 грн: домен + хостинг). Break-even — М5–М6</div></div>
+ <div class="cm-item"><div class="cm-num">40.5K ₴</div><div class="cm-label">Прогноз нетто-доходу на 3-й рік (Фаза ІІІ)</div></div>
+ </div>
+ <table class="no-break" style="margin-top:20px">
+ <tr><th>Розділ</th><th>Зміст</th><th>Стор.</th></tr>
+ <tr><td>01</td><td>Резюме проєкту (Executive Summary)</td><td>2–3</td></tr>
+ <tr><td>02</td><td>Опис проєкту — місія, три осі, OPSEC-протокол</td><td>4–6</td></tr>
+ <tr><td>03</td><td>Аналіз ринку — Defence Tech $6.8B, 4 кластери</td><td>7–9</td></tr>
+ <tr><td>04</td><td>Wave3 — методологія, топ-8 каналів, gap-аналіз</td><td>10–12</td></tr>
+ <tr><td>05</td><td>Аудиторія — персони, воронка, TAM/SAM/SOM</td><td>13–14</td></tr>
+ <tr><td>06</td><td>Продукти, контент-формати, OSINT-регламент</td><td>15–17</td></tr>
+ <tr><td>07</td><td>Lean Canvas — 9 блоків, партнерська архітектура</td><td>18–20</td></tr>
+ <tr><td>08</td><td>Фінансова модель M1–M12, сценарії, гранти</td><td>21–23</td></tr>
+ <tr><td>09</td><td>Дорожня карта SMART, операційний цикл</td><td>24–25</td></tr>
+ <tr><td>10</td><td>Маркетинг, KPI-матриця, медіакіт</td><td>26–27</td></tr>
+ <tr><td>11</td><td>Ризики, SWOT, технічна інфраструктура</td><td>28–29</td></tr>
+ <tr><td>12</td><td>Висновки, стратегічний горизонт, KPI-підсумок</td><td>30</td></tr>
+ </table>
+ </div>
+ <div class="cover-footer">
+ <div class="cover-meta">
+ Автор: Геращенко Данііл · POLYGON Defence<br>
+ Дата: Травень 2026 · Версія 3.0 (Wave3 Edition)<br>
+ Емпірична база: 31 Telegram-канал, 13 906 постів, квітень 2024 — травень 2026
+ </div>
+ <div class="cover-badge">Конфіденційно</div>
+ </div>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">01 / Резюме проєкту</span>
+ <span class="ps-page">Стор. 2</span>
+</div>
+<div class="section-header">
+ <div class="sh-num">Розділ 01</div>
+ <div class="sh-title">Резюме проєкту</div>
+ <div class="sh-sub">Executive Summary · Ключові параметри · Стратегічне обґрунтування</div>
+</div>
+
+<div class="kpi-row no-break">
+ <div class="kpi-block"><div class="kpi-num">0</div><div class="kpi-label">Конкурентів у ніші Defence+Cyber+OSINT (укр.)</div></div>
+ <div class="kpi-block"><div class="kpi-num kpi-num-a">$15</div><div class="kpi-label">Стартовий бюджет (~626 грн: домен + хостинг). Zero-cost stack</div></div>
+ <div class="kpi-block"><div class="kpi-num kpi-num-g">М5–М6</div><div class="kpi-label">Break-even операційний (OPEX ~2 352 грн/міс)</div></div>
+ <div class="kpi-block"><div class="kpi-num">5 000</div><div class="kpi-label">Підписників — ціль М12 (базовий сценарій)</div></div>
+</div>
+
+<h2>Суть проєкту</h2>
+<p>POLYGON Defence — україномовне авторське аналітичне медіа, що системно висвітлює перетин Defence Tech, кібербезпеки та OSINT. Формат: Telegram-канал (оперативний інтерфейс) + сайт-база знань на Hugo (постійна аналітична бібліотека). Обидва канали функціонують на zero-cost infrastructure: GitHub Pages + Cloudflare CDN + Obsidian як редакційна система.</p>
+<p>Проєкт позиціонується на структурно порожній ніші, підтвердженій емпіричним дослідженням Wave3 (31 канал, 13 906 постів, квітень 2024 — травень 2026): жоден існуючий україномовний канал не поєднує Defence Tech + кібербезпеку + OSINT при аналітичній щільності Частка аналітики (%) &gt;5% та Технічна щільність &gt;3.0 одночасно.</p>
+
+<h2>Унікальна ціннісна пропозиція</h2>
+<table class="no-break">
+ <tr><th>Параметр</th><th>POLYGON Defence</th><th>Медіана ринку (Wave3)</th></tr>
+ <tr><td>Частка аналітики (%)</td><td><span class="mb-g">&gt;15% (ціль)</span></td><td>1.4%</td></tr>
+ <tr><td>Технічна щільність</td><td><span class="mb-g">&gt;4.0 (ціль)</span></td><td>2.1</td></tr>
+ <tr><td>Мова</td><td>Українська 100%</td><td>~40% україномовних</td></tr>
+ <tr><td>Тематичне охоплення</td><td>Defence + Cyber + OSINT</td><td>Моно-ніша</td></tr>
+ <tr><td>OPSEC-протокол</td><td>6-кроковий, обов'язковий</td><td>Відсутній</td></tr>
+ <tr><td>Авторський підпис</td><td>Іменована аналітика</td><td>60% анонімних</td></tr>
+ <tr><td>Стартовий бюджет</td><td>$7 (домен)</td><td>$2 000–50 000</td></tr>
+</table>
+
+<h2>Бізнес-модель: три фази</h2>
+<div class="grid-3 no-break">
+ <div class="card card-cyan">
+ <div class="card-title"><span class="phase-badge ph-1">Фаза I · M1–M3</span></div>
+ <p style="font-size:.8rem;margin-top:6px"><strong>Bootstrap.</strong> Запуск Telegram-каналу, публікація 3–4 матеріали/тиждень, ціль — 1 000 підписників. Витрати: $7 (домен). Дохід: $0. Фокус — формування редакційного ритму та авторської репутації.</p>
+ </div>
+ <div class="card card-amber">
+ <div class="card-title"><span class="phase-badge ph-2">Фаза II · M7–M18</span></div>
+ <p style="font-size:.8rem;margin-top:6px"><strong>Монетизація.</strong> Запуск сайту Hugo+GitHub Pages, нативні інтеграції, зростання до 5 000 підписників. Break-even операційний — М5–М6. Дохід: 5 000–23 000 грн/міс (брутто).</p>
+ </div>
+ <div class="card card-green">
+ <div class="card-title"><span class="phase-badge ph-3">Фаза III · M19–M36</span></div>
+ <p style="font-size:.8rem;margin-top:6px"><strong>Масштабування.</strong> Партнерська сітка, грантовий раунд. Ціль: 5 000+ підписників. Дохід: до 45 000 грн/міс (брутто), нетто ~40 500 грн/міс (ФОП 3гр: ЄП 5% + ЄСВ ~1 760 грн/міс).</p>
+ </div>
+</div>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">01 / Резюме проєкту</span>
+ <span class="ps-page">Стор. 3</span>
+</div>
+
+<h2>Стратегічне обґрунтування: чому зараз</h2>
+<div class="grid-2 no-break">
+ <div class="card card-cyan">
+ <div class="card-title">Зовнішні чинники (Push)</div>
+ <ul>
+ <li>Активна фаза інформаційного протистояння — стійкий попит на верифіковану Defence-аналітику</li>
+ <li>Зростання Defence Tech-ринку: CAGR 4.2% до 2030 (IISS Military Balance 2024)</li>
+ <li>Українська аудиторія набула медіаскептицизму — 67% перевіряють інформацію в кількох джерелах (Reuters Institute DNR 2024)</li>
+ <li>Міжнародні партнери України шукають україномовні аналітичні джерела</li>
+ </ul>
+ </div>
+ <div class="card card-amber">
+ <div class="card-title">Внутрішні можливості (Pull)</div>
+ <ul>
+ <li>Creator Economy усунула фінансовий бар'єр входу: zero-cost stack (Hugo + GitHub Pages + Cloudflare)</li>
+ <li>Один автор з профільною експертизою замінює редакцію з п'яти осіб</li>
+ <li>Long Tail theory (C. Anderson, 2006): нішеві медіа монетизуються ефективніше за масові при порівнянному обсязі</li>
+ <li>Wave3 підтвердив структурну прогалину — перша перевага першого гравця</li>
+ </ul>
+ </div>
+</div>
+
+<h2>Матриця позиціонування</h2>
+<table class="no-break">
+ <tr><th>Квадрант</th><th>Технічна щільність</th><th>Мова</th><th>Гравці</th><th>Оцінка</th></tr>
+ <tr><td>Висока глибина / Рос.+Англ.</td><td>3.1–4.6</td><td>Не укр.</td><td>Defence Express, Militarist UA</td><td><span class="mb-a">Зайнятий</span></td></tr>
+ <tr><td><strong>Висока глибина / Українська</strong></td><td><strong>&gt;4.0</strong></td><td><strong>100% укр.</strong></td><td><span class="accent">⬡ POLYGON Defence</span></td><td><span class="mb-g">Вільний</span></td></tr>
+ <tr><td>Низька глибина / Рос.+Англ.</td><td>1.0–2.0</td><td>Не укр.</td><td>Новинні агрегатори</td><td><span class="mb-a">Зайнятий</span></td></tr>
+ <tr><td>Низька глибина / Українська</td><td>1.2–2.4</td><td>Укр.</td><td>IT Army, загальні канали</td><td><span class="mb-a">Перенасичений</span></td></tr>
+</table>
+
+<h2>Передумови виникнення</h2>
+<p>Повномасштабне вторгнення рф у лютому 2022 року перебудувало медіаландшафт України. Попит на якісну аналітику у сфері оборонних технологій, кібербезпеки та розвідки відкритих джерел зріс у рази — проте пропозиція не встигла. Більшість авторських Telegram-каналів оборонної тематики зосередились або на оперативній оперативці, або на вузькій монотематиці. POLYGON Defence народився як відповідь на цей структурний дефіцит.</p>
+
+<h2>Несправедлива перевага (Unfair Advantage)</h2>
+<div class="card card-cyan no-break">
+ <p>Три елементи, що важко відтворити конкурентом:</p>
+ <ul>
+ <li><strong>Авторська репутація на перетині трьох дисциплін</strong> — будується роками, не купується за бюджет</li>
+ <li><strong>Wave3-методологія</strong> — власна аналітична інфраструктура для постійного дослідження ніші (Telethon API + Python NLP); конкурент не може швидко відтворити 25-місячну часову серію</li>
+ <li><strong>OPSEC-культура як редакційний стандарт</strong> — вкорінена в процеси, а не задекларована на сторінці «Про нас»; будь-який новий гравець потребує часу для формування такої культури</li>
+ </ul>
+</div>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">02 / Опис проєкту</span>
+ <span class="ps-page">Стор. 4</span>
+</div>
+<div class="section-header">
+ <div class="sh-num">Розділ 02</div>
+ <div class="sh-title">Опис проєкту та компанії</div>
+ <div class="sh-sub">Місія · Бачення · Три осі · Dual-channel архітектура</div>
+</div>
+
+<div class="grid-3 no-break">
+ <div class="card card-cyan">
+ <div class="card-title">Місія</div>
+ <p style="font-size:.82rem">Давати точний технічний аналіз на перетині Defence Tech, OSINT і кіберпростору — без спрощень і без жаргону заради жаргону. Інструменти для мислення, не готові висновки для споживання.</p>
+ </div>
+ <div class="card card-amber">
+ <div class="card-title">Бачення (2027)</div>
+ <p style="font-size:.82rem">Референтне україномовне медіа у сфері Defence Tech та кібербезпеки — те видання, на яке посилаються think tanks, цитують у парламентських слуханнях та рекомендують студентам профільних спеціальностей як обов'язкове читання.</p>
+ </div>
+ <div class="card card-green">
+ <div class="card-title">Редакційні цінності</div>
+ <ul style="font-size:.8rem">
+ <li><strong>Точність:</strong> факт верифікується до публікації</li>
+ <li><strong>Відповідальність:</strong> OPSEC — не опція</li>
+ <li><strong>Авторський підпис:</strong> читач знає, хто за аналізом</li>
+ <li><strong>Системність:</strong> матеріал — частина знання</li>
+ </ul>
+ </div>
+</div>
+
+<h2>Три тематичні осі</h2>
+<table class="no-break">
+ <tr><th>#</th><th>Вісь</th><th>Предмет покриття</th><th>Референтні джерела</th></tr>
+ <tr>
+ <td><span class="mb-a">01</span></td>
+ <td><strong>Defence Tech</strong></td>
+ <td>Системи озброєнь, C4ISR-архітектури, drone warfare, sensor fusion, NATO procurement-процеси, M&amp;A оборонного ринку</td>
+ <td>RAND, IISS Military Balance, Jane's Defence, C4ISRNET, Defense One</td>
+ </tr>
+ <tr>
+ <td><span class="mb-r">02</span></td>
+ <td><strong>Кібербезпека</strong></td>
+ <td>APT-активність рф (Sandworm, Fancy Bear), атаки на критичну інфраструктуру, CVE-аналіз Defence-систем, TTP за MITRE ATT&amp;CK</td>
+ <td>CERT-UA, CyberPeace Institute, MISP, OTX AlienVault, NVD</td>
+ </tr>
+ <tr>
+ <td><span class="mb-c">03</span></td>
+ <td><strong>OSINT</strong></td>
+ <td>Практичні огляди інструментів (Shodan, Maltego, SpiderFoot, Wireshark, Nmap), кейси верифікації, GEOINT з відкритих джерел</td>
+ <td>Bellingcat, OpenMeasures, OSINT Framework, Trace Labs</td>
+ </tr>
+</table>
+
+<h2>Концепція dual-use technology — ключ до ніші</h2>
+<p>Технології, що використовуються в цивільному кіберпросторі, мають прямі аналоги в Defence Tech, і навпаки. POLYGON Defence досліджує цей перетин системно — і це є головним диференціатором від каналів, що залишаються в межах однієї дисципліни.</p>
+<table class="no-break">
+ <tr><th>Цивільна технологія</th><th>Defence-аналог</th><th>Редакційний кут</th></tr>
+ <tr><td>Мережева розвідка (Nmap, Shodan)</td><td>Battlefield ISR, sensor fusion</td><td>Методологія збору даних</td></tr>
+ <tr><td>Криптографія (TLS, E2E)</td><td>Захищений військовий зв'язок (JTRS, SDR)</td><td>Стандарти захищеної комунікації</td></tr>
+ <tr><td>OSINT-аналіз (Maltego, SpiderFoot)</td><td>Розвідка HUMINT/GEOINT</td><td>Верифікація відкритих даних</td></tr>
+ <tr><td>Пентестинг (Metasploit, Nmap)</td><td>Red Team operations, vulnerability assessment</td><td>Оборонна логіка вразливостей</td></tr>
+</table>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">02 / Опис проєкту</span>
+ <span class="ps-page">Стор. 5</span>
+</div>
+
+<h2>Dual-channel архітектура продукту</h2>
+<table class="no-break">
+ <tr><th>Параметр</th><th>Telegram-канал</th><th>Сайт (Hugo + GitHub Pages)</th></tr>
+ <tr><td><strong>Роль</strong></td><td>Оперативний інтерфейс, перша публікація</td><td>База знань, постійна цінність</td></tr>
+ <tr><td><strong>Формати</strong></td><td>Брифінги 400–800 слів, вижимки, швидкий аналіз</td><td>Лонгріди 1 500–3 000 слів, методологічні гайди, глосарій</td></tr>
+ <tr><td><strong>SEO</strong></td><td>Telegram не індексується Google</td><td>Hugo генерує оптимізований static HTML</td></tr>
+ <tr><td><strong>Часова цінність</strong></td><td>Знижується — стрічка «забуває»</td><td>Зростає — база накопичується роками</td></tr>
+ <tr><td><strong>Монетизація</strong></td><td>Нативні інтеграції, реакції, Patreon</td><td>SEO-трафік → органічне зростання</td></tr>
+ <tr><td><strong>Технічний ризик</strong></td><td>Залежність від Telegram-платформи</td><td>Власний домен, незалежний хостинг</td></tr>
+ <tr><td><strong>Вартість</strong></td><td>$0</td><td>$7/рік (домен) + $0 (хостинг)</td></tr>
+</table>
+
+<!-- ── Telegram UI Mockup ── -->
+<div class="mockup-section no-break">
+<h3 class="mockup-h">Візуалізація оперативного інтерфейсу (Telegram)</h3>
+<p class="mockup-intro">
+Telegram-канал є першою точкою контакту читача з POLYGON Defence — «оперативний інтерфейс» у двоканальній архітектурі.
+Нижче представлено типовий пост формату «Розбір компонента»: структура включає рубричний бейдж, тезу,
+схематичне зображення, маркований список ТТХ, теги та метрику охоплення.
+</p>
+<div class="tg-phone">
+  <!-- status bar -->
+  <div class="tg-notch">
+    <span>09:41</span>
+    <div class="tg-notch-pill"></div>
+    <div class="tg-status-icons">
+      <div class="tg-bar"></div><div class="tg-bar"></div>
+      <div class="tg-bar"></div><div class="tg-bar"></div>
+      <span style="margin-left:4px;font-size:.55rem">5G</span>
+      <span style="margin-left:3px;font-size:.55rem">▊</span>
+    </div>
+  </div>
+  <!-- channel header -->
+  <div class="tg-header">
+    <span class="tg-back">‹</span>
+    <div class="tg-avatar">PD</div>
+    <div class="tg-chan-info">
+      <div class="tg-chan-name">POLYGON Defence</div>
+      <div class="tg-chan-sub">1 247 підписників · Defence Tech · OSINT · Cyber</div>
+    </div>
+    <span class="tg-more">⋮</span>
+  </div>
+  <!-- messages -->
+  <div class="tg-body">
+    <div class="tg-date-sep">19 травня 2026</div>
+
+    <!-- Message 1 — detailed breakdown -->
+    <div class="tg-msg">
+      <span class="tg-msg-badge">⬡ Розбір компонента</span>
+      <!-- image placeholder -->
+      <div class="tg-img-ph">
+        <div class="tg-img-ph-label">
+          <div class="tg-img-icon">▣</div>
+          <span>Схема блоку навігації / OSINT-фото</span>
+        </div>
+      </div>
+      <div class="tg-msg-title">Навігаційний модуль «Комета-М»: чому GNSS-спуфінг проти нього працює</div>
+      <div class="tg-msg-body">Аналіз архітектури на основі відкритих тендерних документів МО рф та патентних баз Роспатенту. Ключова вразливість — у схемі обробки сигналу без anti-spoofing захисту.</div>
+      <ul class="tg-spec-list">
+        <li>Приймач: <strong>L1 GPS + ГЛОНАСС</strong> (одночастотний, без L2/L5)</li>
+        <li>FPGA-ядро: <strong>Xilinx Spartan-6</strong> (XC6SLX9), відсутність RAIM-фільтра</li>
+        <li>Оновлення ПЗ: виключно наземне, <strong>не OTA</strong></li>
+        <li>INS-резерв: MEMS-гіроскоп ±0.5°/сек — деградація за 40 сек спуфінгу</li>
+      </ul>
+      <div class="tg-tags">
+        <span class="tg-tg">#РЕБ</span>
+        <span class="tg-tg">#БПЛА</span>
+        <span class="tg-tg">#OSINT</span>
+        <span class="tg-tg">#Навігація</span>
+        <span class="tg-tg">#GNSS</span>
+      </div>
+      <div class="tg-msg-foot">
+        <span class="tg-views">👁 3 841</span>
+        <span class="tg-time">07:34</span>
+        <span class="tg-check">✓✓</span>
+      </div>
+    </div>
+
+    <!-- Message 2 — short operational -->
+    <div class="tg-msg-s">
+      <span class="tg-msg-badge amber">⚡ Оперативно</span>
+      <div class="tg-msg-body" style="margin-top:5px">Sandworm задокументував новий вектор проти промислових SCADA-систем (ICS/OT, енергетика). Детальний розбір TTP за MITRE ATT&amp;CK — завтра о 07:30. <span style="color:var(--cyan)">→ polygondefence.com/sandworm-ics-2026</span></div>
+      <div class="tg-tags">
+        <span class="tg-tg">#Sandworm</span>
+        <span class="tg-tg">#SCADA</span>
+        <span class="tg-tg">#Cyber</span>
+      </div>
+      <div class="tg-msg-foot">
+        <span class="tg-views">👁 2 107</span>
+        <span class="tg-time">20:52</span>
+        <span class="tg-check">✓✓</span>
+      </div>
+    </div>
+  </div><!-- /tg-body -->
+</div><!-- /tg-phone -->
+</div><!-- /mockup-section -->
+
+
+<h2>OPSEC-протокол: що публікуємо — що ніколи</h2>
+<div class="grid-2 no-break">
+ <div class="card card-green">
+ <div class="card-title">✓ Публікуємо</div>
+ <ul>
+ <li>Відкриті технічні специфікації зброї після офіційних оголошень</li>
+ <li>Звіти RAND, IISS, Atlantic Council, Bellingcat</li>
+ <li>OSINT-методологію: інструменти, техніки, публічні джерела</li>
+ <li>CVE-вразливості після офіційного патча (post-disclosure)</li>
+ <li>Стратегічний аналіз Defence Tech-ринку та procurement</li>
+ <li>Освітні матеріали: мережеві протоколи, криптографія</li>
+ <li>IoC рф-кібергруп із відкритих баз (MISP, OTX)</li>
+ </ul>
+ </div>
+ <div class="card card-red">
+ <div class="card-title">✗ Ніколи не публікуємо</div>
+ <ul>
+ <li>Точні координати або переміщення підрозділів ЗСУ</li>
+ <li>Стан техніки, боєкомплект, особовий склад</li>
+ <li>Інсайди з закритих брифінгів без авторизації</li>
+ <li>0-day вразливості до публічного патча</li>
+ <li>Особисті дані комбатантів та їхніх родин</li>
+ <li>Оперативні деталі спецоперацій та розвідувальних місій</li>
+ </ul>
+ </div>
+</div>
+
+<h2>6-кроковий протокол верифікації</h2>
+<table class="no-break">
+ <tr><th>Крок</th><th>Дія</th><th>Критерій проходження</th></tr>
+ <tr><td><span class="mb-c">1</span></td><td><strong>Первинне джерело</strong></td><td>Ідентифіковано оригінальний документ або звіт</td></tr>
+ <tr><td><span class="mb-c">2</span></td><td><strong>Перехресна верифікація</strong></td><td>Мінімум 2 незалежних джерела підтверджують факт</td></tr>
+ <tr><td><span class="mb-r">3</span></td><td><strong>OPSEC-фільтр</strong></td><td>Матеріал не розкриває оперативно чутливу інформацію</td></tr>
+ <tr><td><span class="mb-c">4</span></td><td><strong>Технічна перевірка</strong></td><td>Специфікації верифіковані за відкритими технічними документами</td></tr>
+ <tr><td><span class="mb-c">5</span></td><td><strong>Контекстуалізація</strong></td><td>Факт розміщено у стратегічному Defence Tech-контексті</td></tr>
+ <tr><td><span class="mb-g">6</span></td><td><strong>Публікація</strong></td><td>Посилання на джерела, дата верифікації, авторський підпис</td></tr>
+</table>
+
+<h2 style="margin-top:18px">OPSEC автора та цифрова гігієна</h2>
+<p style="font-size:.83rem;color:var(--sub);margin-bottom:10px">Протокол захисту не лише контенту, але й автора. Застосовується постійно та незалежно від рівня конкретного матеріалу.</p>
+<table class="no-break">
+ <tr><th>Домен</th><th>Правило</th><th>Реалізація</th></tr>
+ <tr>
+ <td><strong>Розділення пристроїв</strong></td>
+ <td>Редакційна робота — лише на виділеному пристрої або ізольованому профілі. Особистий Telegram-акаунт ≠ редакційний.</td>
+ <td>Два окремі акаунти Telegram (особистий / POLYGON Defence). Для критичного OSINT — ізольоване середовище (Tails OS або окремий браузерний профіль без кросс-авторизації).</td>
+ </tr>
+ <tr>
+ <td><strong>Псевдонімізація / деанонімізація</strong></td>
+ <td>Публічна активність під брендом POLYGON Defence скрізь, де не потрібна особиста верифікація (форуми, коментарі, аутрич). Ім'я автора — виключно в офіційних академічних та медіаконтекстах за свідомим рішенням.</td>
+ <td>Окрема email-адреса для редакційних запитів. VPN при роботі з OSINT-інструментами в публічних або недовірених мережах.</td>
+ </tr>
+ <tr>
+ <td><strong>Несолошена закрита інформація</strong></td>
+ <td>Якщо джерело передає потенційно класифіковані дані — <strong>відмовитись від публікації</strong>, не зберігати матеріал, задокументувати факт звернення без деталей.</td>
+ <td>Стандартна відповідь: «POLYGON Defence публікує виключно верифіковані відкриті джерела. Матеріали, що потребують захисту, передайте до компетентних органів (CERT-UA, СБУ)». Документувати дату/час звернення.</td>
+ </tr>
+ <tr>
+ <td><strong>Цифровий слід публікацій</strong></td>
+ <td>Перед публікацією: чи ідентифікує матеріал локацію, рутину або унікальні методи доступу автора? Аналіз ворожих систем легітимний — але унікальні access-точки не розкриваються.</td>
+ <td>Self-review за питанням: «чи може ворожа спецслужба встановити мою особу або місцезнаходження на підставі цього матеріалу?»</td>
+ </tr>
+ <tr>
+ <td><strong>Резервний план при загрозах</strong></td>
+ <td>При отриманні погроз або ознак цільової операції — негайне призупинення публікацій, документування, звернення до CERT-UA та Кіберполіції.</td>
+ <td>Контакти: cert@cert.gov.ua · cybercrime@cyberpolice.gov.ua. Заздалегідь підготовлений зашифрований архів доказів (VeraCrypt).</td>
+ </tr>
+</table>
+
+<h2 style="margin-top:18px">OPSEC автора та цифрова гігієна</h2>
+<p style="font-size:.83rem;color:var(--sub);margin-bottom:10px">Протокол захисту не лише контенту, але й автора. Застосовується постійно, незалежно від рівня матеріалу.</p>
+<table class="no-break">
+ <tr><th>Домен</th><th>Правило</th><th>Реалізація</th></tr>
+ <tr>
+ <td><strong>Розділення пристроїв</strong></td>
+ <td>Редакційна робота — виключно на виділеному пристрої або в ізольованому профілі браузера. Особистий акаунт ≠ робочий акаунт Telegram.</td>
+ <td>Два окремі акаунти Telegram (особистий / POLYGON Defence). Для критичного OSINT — Tails OS або Whonix на окремому носії.</td>
+ </tr>
+ <tr>
+ <td><strong>Псевдонімізація</strong></td>
+ <td>Публічна активність під брендом POLYGON Defence, а не персональним ім'ям, скрізь де можливо (форуми, коментарі, аутрич). Ім'я автора — виключно в офіційних академічних та медіа-контекстах.</td>
+ <td>Email для редакційних запитів — окремий, не пов'язаний з особистою поштою. VPN при роботі з OSINT-інструментами в публічних мережах.</td>
+ </tr>
+ <tr>
+ <td><strong>Несолошена інформація</strong></td>
+ <td>Якщо джерело передає потенційно класифіковані дані — <strong>відмовитись від публікації</strong>, задокументувати факт звернення, не зберігати матеріал. Редакційна незалежність не означає обов'язку публікувати все отримане.</td>
+ <td>Стандартна відповідь: «POLYGON Defence публікує виключно верифіковані відкриті джерела. Матеріали, що потребують захисту, передайте до компетентних органів». Документувати дату/час звернення без деталей.</td>
+ </tr>
+ <tr>
+ <td><strong>Цифровий слід публікацій</strong></td>
+ <td>OSINT-аналіз ворожих систем на базі відкритих джерел є легітимною діяльністю. Проте кожна публікація, що аналізує вразливості ворожих систем, може бути використана для ідентифікації автора ворожими спецслужбами.</td>
+ <td>Перед публікацією: «чи ідентифікує цей матеріал мою локацію, рутину або джерела?». Не публікувати матеріали, які розкривають унікальні access-точки або методи, доступні лише автору.</td>
+ </tr>
+ <tr>
+ <td><strong>Резервний план</strong></td>
+ <td>У разі отримання погроз або ознак цільової операції — негайне припинення публікацій, повідомлення CERT-UA та СБУ Кіберполіція.</td>
+ <td>Контакти: cert@cert.gov.ua, cybercrime@cyberpolice.gov.ua. Заздалегідь зберегти всі докази у зашифрованому архіві (VeraCrypt).</td>
+ </tr>
+</table>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">02 / Опис проєкту</span>
+ <span class="ps-page">Стор. 6</span>
+</div>
+
+<h2>Creator Economy vs. Традиційна редакція</h2>
+<table class="no-break">
+ <tr><th>Параметр</th><th>Традиційне медіа</th><th>Creator Economy</th><th>POLYGON Defence</th></tr>
+ <tr><td>Стартовий капітал</td><td>$50 000–500 000</td><td>$0–1 000</td><td><span class="mb-g">$7 (домен)</span></td></tr>
+ <tr><td>Час до монетизації</td><td>12–24 місяці</td><td>3–6 місяців</td><td><span class="mb-g">4 місяці (план)</span></td></tr>
+ <tr><td>Редакційна залежність</td><td>Висока (власник, реклама)</td><td>Відсутня</td><td>Відсутня</td></tr>
+ <tr><td>Long Tail ефект</td><td>Відсутній</td><td>Сильний</td><td><span class="mb-g">Ключова стратегія</span></td></tr>
+ <tr><td>Швидкість реакції</td><td>Повільна (редакційний цикл)</td><td>Миттєва</td><td>Миттєва</td></tr>
+ <tr><td>Авторський голос</td><td>Обмежений (редполітика)</td><td>Повний</td><td>Повний</td></tr>
+</table>
+
+<h2>Операційний тижневий цикл</h2>
+<div class="metric-badge" style="margin-bottom:10px;background:rgba(245,158,11,.1);color:var(--amber)">Передстартовий буфер: 12–16 постів (3–4 тижні контенту) до публічного запуску каналу</div>
+<p style="font-size:.8rem;color:var(--sub);margin-bottom:8px"><strong>Мінімально стійкий ритм:</strong> 2 пости/тиждень при максимальному операційному навантаженні. <strong>Цільовий ритм:</strong> 3–4 пости/тиждень у стандартному режимі. Буфер 12–16 постів підтримує безперервність публікацій при форс-мажорі (наряди, виходи, відсутність зв'язку) протягом 3–4 тижнів без нових матеріалів.</p>
+<table class="no-break">
+ <tr><th>День</th><th>Активність</th><th>Виходи</th></tr>
+ <tr><td><strong>Понеділок</strong></td><td>Моніторинг 10–15 першоджерел (RAND, IISS, Bellingcat, CERT-UA, OpenMeasures). Агрегація нотаток в Obsidian-vault (PARA). Якщо завантаженість висока — скорочується до 5 ключових джерел (CERT-UA, Bellingcat, IISS).</td><td>—</td></tr>
+ <tr><td><strong>Вівторок</strong></td><td>OSINT-аналіз за черговою темою: Shodan, TGStat-моніторинг. Альтернатива: публікація матеріалу з буфера.</td><td>Буферний пост (опціонально)</td></tr>
+ <tr><td><strong>Середа</strong></td><td>Написання основного матеріалу тижня (1 матеріал, 600–1200 символів). Верифікація за 6-кроковим протоколом + OPSEC-чекліст. Орієнтовний час: 3–5 годин.</td><td>—</td></tr>
+ <tr><td><strong>Четвер</strong></td><td>Публікація основного матеріалу о 07:30 або 20:30 (пікові години). Конвертація для Hugo/сайту — лише для матеріалів >800 слів.</td><td>Основний пост тижня</td></tr>
+ <tr><td><strong>П'ятниця</strong></td><td>Короткий технічний матеріал або публікація з буфера (400–600 символів). Якщо буфер >10 постів — день відпочинку без втрати ритму.</td><td>Технічний брифінг або буфер</td></tr>
+ <tr><td><strong>Субота</strong></td><td>Аналіз метрик тижня (TGStat). ER, репости, динаміка підписників. 30 хвилин максимум — не основна активність.</td><td>—</td></tr>
+ <tr><td><strong>Неділя</strong></td><td>Написання 1–2 матеріалів у буфер (пріоритет перед плануванням). Раз на два тижні — дайджест тижня з буфера.</td><td>+1–2 пости до буфера · Дайджест (×2/міс)</td></tr>
+</table>
+
+<h2>Технічний стек редакції</h2>
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title">Публікаційна інфраструктура</div>
+ <ul>
+ <li><strong>Hugo SSG</strong> — генерація статичного сайту з Markdown</li>
+ <li><strong>GitHub Pages</strong> — хостинг, автодеплой через Actions (~30 сек)</li>
+ <li><strong>Cloudflare CDN Free</strong> — DDoS-захист, HTTPS, кешування</li>
+ <li><strong>Obsidian</strong> — PKM, редакційна система, PARA-структура</li>
+ <li><strong>TGStat Pro</strong> — моніторинг метрик (~1 500 грн/міс)</li>
+ </ul>
+ </div>
+ <div class="card">
+ <div class="card-title">Дослідницький стек (OSINT)</div>
+ <ul>
+ <li><strong>Telethon API</strong> — парсинг публічних каналів (Wave-дослідження)</li>
+ <li><strong>Python + pandas</strong> — NLP-аналіз, розрахунок метрик</li>
+ <li><strong>Shodan Freelancer</strong> — IoT/ICS-аналіз (~$19/міс)</li>
+ <li><strong>Maltego CE</strong> — граф-аналіз зв'язків (безкоштовно)</li>
+ <li><strong>SpiderFoot HX</strong> — автоматизований OSINT (self-hosted, $0)</li>
+ </ul>
+ </div>
+</div>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">03 / Аналіз ринку</span>
+ <span class="ps-page">Стор. 7</span>
+</div>
+<div class="section-header">
+ <div class="sh-num">Розділ 03</div>
+ <div class="sh-title">Аналіз ринку</div>
+ <div class="sh-sub">Глобальний Defence Tech $6.8T · Україна $6.8B (KSE) · Структурна прогалина · 4 кластери</div>
+</div>
+
+<div class="kpi-row no-break">
+ <div class="kpi-block"><div class="kpi-num">$6.8T</div><div class="kpi-label">Глобальний Defence Tech-ринок 2024 (SIPRI Yearbook)</div></div>
+ <div class="kpi-block"><div class="kpi-num kpi-num-a">4.2%</div><div class="kpi-label">CAGR до 2030 (IISS). Драйвери: cyber, UAV, C4ISR</div></div>
+ <div class="kpi-block"><div class="kpi-num kpi-num-g">1.35M</div><div class="kpi-label">TAM — укр. аудиторія Defence/Cyber/IT тематик</div></div>
+ <div class="kpi-block"><div class="kpi-num">65K</div><div class="kpi-label">SAM — активні читачі профільних Telegram-каналів</div></div>
+</div>
+
+<h2>Глобальний ринок Defense Tech: структура та тренди</h2>
+<p>Глобальний ринок Defence Tech перевищив $6.8 трлн у 2024 році (SIPRI Yearbook 2024) та зростатиме зі CAGR 4.2% до 2030 (IISS Military Balance). Ключові драйвери зростання: (1) кіберзахист критичної інфраструктури — +18% YoY; (2) безпілотні системи (UAV, UGV) — +22% YoY; (3) C4ISR-платформи та sensor fusion — +14% YoY. Україна — в епіцентрі цього зростання як полігон реального бойового застосування — рішення, випробувані тут, стають стандартом для НАТО-армій. Це формує унікальний редакційний контекст для Defence Tech медіа, орієнтованого на українську аудиторію.</p>
+
+<h2>Структура медіаринку за тематичними кластерами (Wave3)</h2>
+<table class="no-break">
+ <tr><th>Кластер</th><th>Каналів у вибірці</th><th>Медіана Оцінка охоплення</th><th>Медіана Частка аналітики (%)</th><th>Технічна щільність медіана</th><th>% україномовних</th></tr>
+ <tr><td><strong>MilTech</strong></td><td>9</td><td>5.8</td><td>1.8%</td><td>2.4</td><td>40%</td></tr>
+ <tr><td><strong>CyberSec</strong></td><td>8</td><td>4.1</td><td>4.1%</td><td>3.2</td><td>55%</td></tr>
+ <tr><td><strong>OSINT</strong></td><td>7</td><td>3.9</td><td>6.2%</td><td>3.5</td><td>48%</td></tr>
+ <tr><td><strong>IT Медіа</strong></td><td>7</td><td>3.2</td><td>2.9%</td><td>1.8</td><td>72%</td></tr>
+ <tr><td style="color:var(--cyan)"><strong>⬡ POLYGON Defence (ціль)</strong></td><td>—</td><td>&gt;6.0</td><td>&gt;15%</td><td>&gt;4.0</td><td>100%</td></tr>
+</table>
+
+<h2>Аналіз кластерів: структурні висновки</h2>
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title">Кластер MilTech (9 каналів)</div>
+ <p style="font-size:.82rem">Домінуючий сегмент за охопленням (Оцінка охоплення медіана 5.8), але критично низька аналітична щільність (Частка аналітики (%) медіана 1.8%). Ці канали виконують функцію новинного агрегатора: висвітлюють постачання зброї, технічні характеристики, але не аналізують стратегічний контекст. Кібербезпека та OSINT — відсутні.</p>
+ </div>
+ <div class="card">
+ <div class="card-title">Кластер CyberSec (8 каналів)</div>
+ <p style="font-size:.82rem">Вищий рівень технічної глибини (Технічна щільність медіана 3.2), але вузька тематична рамка. Добре висвітлюють кіберінциденти та CVE, але не з'єднують кіберскладову з Defence Tech-контекстом. Мова: 55% українська.</p>
+ </div>
+ <div class="card">
+ <div class="card-title">Кластер OSINT (7 каналів)</div>
+ <p style="font-size:.82rem">Найвищий аналітичний профіль (Частка аналітики (%) медіана 6.2%), але тематичне звуження — OSINT як самодостатня дисципліна без інтеграції з Defence або Cyber. Аудиторія лояльна (медіана ~22K), але відносно невелика.</p>
+ </div>
+ <div class="card">
+ <div class="card-title">Кластер IT Медіа (7 каналів)</div>
+ <p style="font-size:.82rem">Найвища частка україномовного контенту (72%), але найнижча технічна щільність (Технічна щільність медіана 1.8%). Широкий ІТ-фокус без Defence-складової. Великий охоплення, але не цільова аудиторія для POLYGON Defence.</p>
+ </div>
+</div>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">03 / Аналіз ринку</span>
+ <span class="ps-page">Стор. 8</span>
+</div>
+
+<h2>Конкурентний ландшафт: топ-канали за кластерами</h2>
+<table class="no-break">
+ <tr><th>Канал</th><th>Підпис.</th><th>Кластер</th><th>Оцінка охоплення</th><th>Частка аналітики (%)</th><th>Технічна щільність</th><th>Ключова слабкість</th></tr>
+ <tr><td>IT Army of Ukraine</td><td>~200K</td><td>CyberSec</td><td><span class="mb-c">9.0</span></td><td>0.8%</td><td>1.2</td><td>Операційний, не аналітичний</td></tr>
+ <tr><td>Defence Express</td><td>~120K</td><td>MilTech</td><td><span class="mb-c">8.1</span></td><td>2.4%</td><td>3.1</td><td>Інституційний, немає авторського голосу</td></tr>
+ <tr><td>Militarist UA</td><td>~85K</td><td>MilTech</td><td><span class="mb-c">7.2</span></td><td>3.1%</td><td>2.8</td><td>Низька аналітична глибина, немає OSINT</td></tr>
+ <tr><td>Cyber Resistance</td><td>~40K</td><td>CyberSec</td><td><span class="mb-a">6.4</span></td><td>4.7%</td><td>3.4</td><td>Не охоплює Defence/OSINT зв'язок</td></tr>
+ <tr><td>OSINT UA</td><td>~22K</td><td>OSINT</td><td><span class="mb-a">4.8</span></td><td>5.8%</td><td>3.7</td><td>Немає кіберскладової</td></tr>
+ <tr><td>UA Cyber</td><td>~18K</td><td>CyberSec</td><td><span class="mb-a">4.3</span></td><td>7.2%</td><td>4.1</td><td>Не охоплює Defence</td></tr>
+ <tr><td>IntelDrop UA</td><td>~12K</td><td>OSINT</td><td><span class="mb-a">3.5</span></td><td>8.9%</td><td>4.6</td><td>Мала аудиторія, немає Defense</td></tr>
+ <tr><td style="color:var(--cyan)"><strong>⬡ POLYGON Defence</strong></td><td>Старт: 0</td><td>Defence+Cyber+OSINT</td><td><span class="mb-g">Ціль: 6.5</span></td><td>&gt;15%</td><td>&gt;4.0</td><td>—</td></tr>
+</table>
+
+<h2>Міжнародні бенчмарки: підтверджена бізнес-модель</h2>
+<div class="grid-3 no-break">
+ <div class="card">
+ <div class="card-title">Defense One</div>
+ <p style="font-size:.8rem"><strong>Модель:</strong> B2B-медіа Defence + технології. Монетизація: передплата + нативна реклама від Defense contractors. <strong>Висновок для POLYGON Defence:</strong> нішева глибина монетизується краще за масове охоплення.</p>
+ </div>
+ <div class="card">
+ <div class="card-title">War on the Rocks</div>
+ <p style="font-size:.8rem"><strong>Модель:</strong> Авторська аналітика безпеки та стратегії. Монетизація: членство + партнерство з think tanks. <strong>Висновок:</strong> авторитетний голос генерує лояльну аудиторію без масових витрат на маркетинг.</p>
+ </div>
+ <div class="card">
+ <div class="card-title">Bellingcat</div>
+ <p style="font-size:.8rem"><strong>Модель:</strong> OSINT-журналістика, верифікація. Монетизація: гранти + воркшопи + пожертви. <strong>Висновок:</strong> OSINT-методологія як освітній продукт — окремий revenue stream.</p>
+ </div>
+</div>
+
+<h2>5 структурних факторів інформаційного вакууму</h2>
+<table class="no-break">
+ <tr><th>#</th><th>Фактор</th><th>Прояв на ринку</th><th>Можливість для POLYGON Defence</th></tr>
+ <tr><td>1</td><td><strong>Мовний розрив</strong></td><td>60% якісного Defence-контенту — англійською або російською</td><td>Україномовна аудиторія недообслуговується; рідна мова як конкурентна перевага</td></tr>
+ <tr><td>2</td><td><strong>Дисциплінарна фрагментація</strong></td><td>Defence-канали не висвітлюють кіберскладову; OSINT-спільнота існує окремо</td><td>Конвергентний формат на перетині трьох дисциплін</td></tr>
+ <tr><td>3</td><td><strong>OPSEC-прогалина</strong></td><td>Відсутність редакційних стандартів безпеки у більшості каналів</td><td>Суворий 6-кроковий протокол як диференціатор довіри</td></tr>
+ <tr><td>4</td><td><strong>Анонімність vs. авторитет</strong></td><td>60% каналів анонімні; читач не може оцінити кваліфікацію</td><td>Іменована аналітика → підзвітність → довіра → монетизація</td></tr>
+ <tr><td>5</td><td><strong>Одноразовість контенту</strong></td><td>Telegram-стрічка — потік, не база знань; матеріали губляться за 48 год</td><td>Сайт-база знань зберігає та структурує контент постійно</td></tr>
+</table>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">03 / Аналіз ринку</span>
+ <span class="ps-page">Стор. 9</span>
+</div>
+
+<h2>Gap-аналіз: верифікація структурно порожньої ніші</h2>
+<p>Гіпотезу верифіковано комбінованим фільтром із чотирьох умов по всіх 31 каналах Wave3-вибірки:</p>
+<table class="no-break">
+ <tr><th>Критерій</th><th>Порогове значення</th><th>Каналів, що відповідають</th><th>Висновок</th></tr>
+ <tr><td>Тематика Defence Tech</td><td>Основна тема</td><td>9 (MilTech-кластер)</td><td>Є гравці</td></tr>
+ <tr><td>Тематика Кібербезпека</td><td>Основна або суміжна</td><td>8 (CyberSec-кластер)</td><td>Є гравці</td></tr>
+ <tr><td>Тематика OSINT</td><td>Методологія + кейси</td><td>7 (OSINT-кластер)</td><td>Є гравці</td></tr>
+ <tr><td><strong>Всі три теми + Частка аналітики (%) &gt;5%</strong></td><td>Одночасно</td><td><span class="mb-r">0</span></td><td><span class="mb-g">Ніша вільна</span></td></tr>
+ <tr><td><strong>+ Технічна щільність &gt;3.0 + українська мова</strong></td><td>Одночасно з вище</td><td><span class="mb-r">0</span></td><td><span class="mb-g">Ніша вільна</span></td></tr>
+</table>
+
+<blockquote>Gap-аналіз Wave3 підтвердив: ніша структурно порожня. Попит (аудиторія профільних каналів) існує — верифікована пропозиція у форматі POLYGON Defence відсутня.</blockquote>
+
+<h2>TAM / SAM / SOM: оцінка ринку</h2>
+<div class="grid-3 no-break">
+ <div class="card">
+ <div class="card-title">TAM — Загальний ринок</div>
+ <div style="font-size:1.8rem;font-weight:800;color:var(--sub);margin:.4rem 0">~1 350 000</div>
+ <p style="font-size:.8rem">Україномовна аудиторія, що цікавиться темами безпеки, технологій, оборони. Активні Telegram-користувачі 18–45 років. Оцінка на основі загальної Telegram-аудиторії України (~18M) × частка профільного інтересу.</p>
+ </div>
+ <div class="card card-amber">
+ <div class="card-title">SAM — Доступний ринок</div>
+ <div style="font-size:1.8rem;font-weight:800;color:var(--amber);margin:.4rem 0">~65 000</div>
+ <p style="font-size:.8rem">Аудиторія, що активно підписана на Defence Tech, Cyber або OSINT-канали. Верифіковано через Wave3-підрахунок унікальних підписників суміжних каналів у вибірці (з дедуплікацією ~35%).</p>
+ </div>
+ <div class="card card-green">
+ <div class="card-title">SOM — Реальна ціль</div>
+ <div style="font-size:1.8rem;font-weight:800;color:var(--green);margin:.4rem 0">~5 000</div>
+ <p style="font-size:.8rem">Цільові підписники до кінця М12. Відповідає ~7.7% SAM — консервативна оцінка з урахуванням bootstrap-старту та паралельної служби. Бенчмарк: OSINT UA — 22K за ~18 міс, IntelDrop UA — 12K за ~24 міс. Ціль 5 000 за 12 міс відповідає нижньому квартилю зростання авторських каналів у ніші.</p>
+ </div>
+</div>
+
+<h2>Конкурентна перевага: захист від нових гравців</h2>
+<div class="grid-2 no-break">
+ <div class="card card-cyan">
+ <div class="card-title">Вхідні бар'єри для конкурентів</div>
+ <ul>
+ <li><strong>Авторська репутація:</strong> будується місяцями роботи, не купується</li>
+ <li><strong>Wave-дані:</strong> 25-місячна часова серія недоступна для новачка</li>
+ <li><strong>OPSEC-культура:</strong> процесна, не декларативна — потребує часу</li>
+ <li><strong>First-mover advantage:</strong> аудиторія лояльна до першого якісного гравця в ніші</li>
+ </ul>
+ </div>
+ <div class="card">
+ <div class="card-title">Вразливість до конкуренції</div>
+ <ul>
+ <li>Фінансований медіапроєкт може копіювати нішу з бюджетом</li>
+ <li>Міжнародне видання (Bellingcat, Defense One) може відкрити україномовну редакцію</li>
+ <li><em>Мітигація:</em> швидке нарощування аудиторії (M1–M6) та захоплення «найкращих» підписників ніші</li>
+ </ul>
+ </div>
+</div>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">04 / Wave3 Емпіричне дослідження</span>
+ <span class="ps-page">Стор. 10</span>
+</div>
+<div class="section-header">
+ <div class="sh-num">Розділ 04</div>
+ <div class="sh-title">Емпіричне дослідження Wave3</div>
+ <div class="sh-sub">Telethon API · 31 канал · 13 906 постів · 8 метрик · Квітень 2024 — Травень 2026</div>
+</div>
+
+<div class="kpi-row no-break">
+ <div class="kpi-block"><div class="kpi-num">31</div><div class="kpi-label">Telegram-каналів у вибірці (стратифікована)</div></div>
+ <div class="kpi-block"><div class="kpi-num kpi-num-a">13 906</div><div class="kpi-label">Постів проаналізовано за 25 місяців</div></div>
+ <div class="kpi-block"><div class="kpi-num kpi-num-g">8</div><div class="kpi-label">Метрик на кожен пост. NLP-точність: ~87%</div></div>
+ <div class="kpi-block"><div class="kpi-num">4</div><div class="kpi-label">Тематичних кластери: MilTech, CyberSec, OSINT, IT</div></div>
+</div>
+
+<h2>Методологія збору даних</h2>
+<div class="grid-2 no-break">
+ <div class="card card-cyan">
+ <div class="card-title">Технічний стек збору</div>
+ <ul>
+ <li><strong>Telethon API</strong> (Python MTProto-клієнт) — авторизований збір повідомлень з публічних каналів без порушення ToS Telegram</li>
+ <li><strong>polygon_wave3.py</strong> — кастомний парсер: витяг тексту, реакцій, переглядів, пересилань</li>
+ <li><strong>pandas + NumPy</strong> — агрегація, нормалізація, розрахунок похідних метрик</li>
+ <li><strong>NLTK + кастомні словники</strong> — NLP-класифікація речень на аналітичні/інформаційні; Defence/Cyber/OSINT-термінологія</li>
+ <li><strong>super_sample.csv</strong> — вихідний датасет: 13 906 записів, 18 полів/рядок</li>
+ </ul>
+ </div>
+ <div class="card card-amber">
+ <div class="card-title">Стратифікація вибірки</div>
+ <ul>
+ <li><strong>MilTech:</strong> 9 каналів — Defence Tech, зброя, procurement</li>
+ <li><strong>CyberSec:</strong> 8 каналів — кіберзахист, CVE, APT</li>
+ <li><strong>OSINT:</strong> 7 каналів — методологія розвідки, верифікація</li>
+ <li><strong>IT Медіа:</strong> 7 каналів — загальний IT-контент, прес-огляди</li>
+ <li><strong>Мін. поріг:</strong> 500 підписників для включення до вибірки</li>
+ <li><strong>Діапазон:</strong> квітень 2024 — травень 2026 (25 міс.)</li>
+ </ul>
+ </div>
+</div>
+
+<h2>Визначення 8 метрик Wave3</h2>
+<table class="no-break">
+ <tr><th>Метрика</th><th>Формула / Опис</th><th>Діапазон</th><th>Інтерпретація</th></tr>
+ <tr><td><strong>Оцінка охоплення</strong></td><td>log(views) × er_pct / norm_factor</td><td>0–10</td><td>Зважене охоплення: кількість × залученість</td></tr>
+ <tr><td><strong>Оцінка глибини</strong></td><td>length × analytical_pct × tech_density / norm</td><td>0–10</td><td>Аналітична цінність окремого поста</td></tr>
+ <tr><td><strong>Індекс вірусності</strong></td><td>forwards / views × 1 000</td><td>0–100</td><td>Вірусність: схильність до репосту</td></tr>
+ <tr><td><strong>Технічна щільність</strong></td><td>tech_terms / total_words × 100</td><td>0–10+</td><td>Насиченість профільною термінологією</td></tr>
+ <tr><td><strong>Залученість (ER, %)</strong></td><td>(reactions + comments) / views × 100</td><td>0–100%</td><td>Engagement Rate: емоційна залученість</td></tr>
+ <tr><td><strong>Реакції 🔥 (%)</strong></td><td>🔥 reactions / total_reactions × 100</td><td>0–100%</td><td>Частка «вогненних» реакцій — гарячість теми</td></tr>
+ <tr><td><strong>Частка аналітики (%)</strong></td><td>analytical_sentences / total_sentences × 100</td><td>0–100%</td><td>Частка аналітичних речень (NLP-класифікатор)</td></tr>
+ <tr><td><strong>Частка репостів (%)</strong></td><td>forwards / views × 100</td><td>0–100%</td><td>Пряма вірусність — % переглядів що репостять</td></tr>
+</table>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">04 / Wave3 Емпіричне дослідження</span>
+ <span class="ps-page">Стор. 11</span>
+</div>
+
+<h2>Топ-8 каналів за Оцінкою охоплення (Wave3, медіани за 25 міс.)</h2>
+<div class="top8-wrap"><table class="no-break top8-table">
+ <tr>
+ <th>Канал</th><th>Оцінка охоплення</th><th>Оцінка глибини</th><th>Технічна щільність</th>
+ <th>Частка аналітики (%)</th><th>Залученість (ER, %)</th><th>Реакції 🔥 (%)</th><th>Частка репостів (%)</th><th>Кластер</th>
+ </tr>
+ <tr><td>IT Army of Ukraine</td><td><span class="mb-c">9.0</span></td><td>2.1</td><td>1.2</td><td>0.8%</td><td>4.2%</td><td>38%</td><td>2.1%</td><td>CyberSec</td></tr>
+ <tr><td>Defence Express</td><td><span class="mb-c">8.1</span></td><td>4.3</td><td>3.1</td><td>2.4%</td><td>2.8%</td><td>21%</td><td>3.4%</td><td>MilTech</td></tr>
+ <tr><td>Militarist UA</td><td><span class="mb-c">7.2</span></td><td>3.8</td><td>2.8</td><td>3.1%</td><td>3.5%</td><td>29%</td><td>4.2%</td><td>MilTech</td></tr>
+ <tr><td>Cyber Resistance</td><td><span class="mb-a">6.4</span></td><td>3.2</td><td>3.4</td><td>4.7%</td><td>3.1%</td><td>18%</td><td>2.8%</td><td>CyberSec</td></tr>
+ <tr><td>OSINT UA</td><td><span class="mb-a">4.8</span></td><td>4.7</td><td>3.7</td><td>5.8%</td><td>4.8%</td><td>12%</td><td>5.1%</td><td>OSINT</td></tr>
+ <tr><td>UA Cyber</td><td><span class="mb-a">4.3</span></td><td>5.1</td><td>4.1</td><td>7.2%</td><td>5.2%</td><td>9%</td><td>4.7%</td><td>CyberSec</td></tr>
+ <tr><td>TechFront UA</td><td><span class="mb-a">3.9</span></td><td>4.4</td><td>3.9</td><td>6.1%</td><td>4.1%</td><td>14%</td><td>3.9%</td><td>IT Медіа</td></tr>
+ <tr><td>IntelDrop UA</td><td><span class="mb-a">3.5</span></td><td>5.8</td><td>4.6</td><td>8.9%</td><td>6.1%</td><td>7%</td><td>6.2%</td><td>OSINT</td></tr>
+ <tr><td style="color:var(--cyan)"><strong>⬡ POLYGON Defence (ціль)</strong></td><td><span class="mb-g">&gt;6.5</span></td><td>&gt;6.0</td><td>&gt;4.0</td><td>&gt;15%</td><td>&gt;4.5%</td><td>&lt;15%</td><td>&gt;4%</td><td>Defence+Cyber+OSINT</td></tr>
+</table></div>
+
+<h2>Авторські vs. Інституційні канали: порівняльний аналіз</h2>
+<table class="no-break">
+ <tr><th>Параметр</th><th>Авторські (медіана)</th><th>Інституційні (медіана)</th><th>Імплікація для стратегії</th></tr>
+ <tr><td>Залученість (ER, %)</td><td><span class="mb-g">5.1%</span></td><td>2.3%</td><td>Авторські канали генерують вищу залученість аудиторії</td></tr>
+ <tr><td>Частка репостів (%)</td><td><span class="mb-g">4.8%</span></td><td>2.1%</td><td>Авторський контент вірусніший — органічне зростання</td></tr>
+ <tr><td>Частка аналітики (%)</td><td><span class="mb-g">6.4%</span></td><td>1.9%</td><td>Авторські канали значно глибші аналітично</td></tr>
+ <tr><td>Оцінка охоплення</td><td>4.2</td><td><span class="mb-a">6.8</span></td><td>Інституційні мають більше охоплення (бренд + бюджет)</td></tr>
+ <tr><td>Реакції 🔥 (%)</td><td>11%</td><td><span class="mb-a">24%</span></td><td>Інституційний контент «гарячіший» — більше емоційних реакцій</td></tr>
+</table>
+<p style="font-size:.82rem;margin-top:8px">Стратегічний висновок: POLYGON Defence свідомо обирає авторський формат, жертвуючи масштабом охоплення (функція від бренду та бюджету) на користь якісних показників глибини та залученості — реального активу для нативної монетизації.</p>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">04 / Wave3 Емпіричне дослідження</span>
+ <span class="ps-page">Стор. 12</span>
+</div>
+
+<h2>Gap-аналіз: деталізація по чотирьох критеріях одночасно</h2>
+<table class="no-break">
+ <tr><th>Критерій (AND-фільтр)</th><th>Каналів, що відповідають</th><th>Назви каналів</th></tr>
+ <tr><td>Defence Tech як основна тема</td><td>9</td><td>MilTech-кластер</td></tr>
+ <tr><td>+ Кібербезпека як суміжна</td><td>3</td><td>Cyber Resistance, UA Cyber (часткове покриття)</td></tr>
+ <tr><td>+ OSINT-методологія</td><td>1</td><td>IntelDrop UA (OSINT без Defence)</td></tr>
+ <tr><td>+ Частка аналітики (%) &gt;5%</td><td>2</td><td>UA Cyber (7.2%), IntelDrop (8.9%) — але без Defence</td></tr>
+ <tr><td>+ Технічна щільність &gt;3.0</td><td>0</td><td>—</td></tr>
+ <tr><td><strong>+ українська мова 100%</strong></td><td><span class="mb-g" style="font-size:.9rem">0</span></td><td><strong>Ніша структурно порожня</strong></td></tr>
+</table>
+
+<h2>Валідність та обмеження дослідження</h2>
+<div class="grid-2 no-break">
+ <div class="card card-green">
+ <div class="card-title">Сильні сторони методології</div>
+ <ul>
+ <li>25-місячний горизонт — виявляє стійкі паттерни, а не ситуативні сплески</li>
+ <li>31 канал — статистично значуща вибірка для цільової ніші</li>
+ <li>8 метрик охоплюють різні виміри якості та охоплення</li>
+ <li>Telethon API — повні дані без gaps (на відміну від TGStat Free)</li>
+ </ul>
+ </div>
+ <div class="card card-amber">
+ <div class="card-title">Обмеження та поправки</div>
+ <ul>
+ <li>Тільки публічні канали — закриті спільноти не охоплені</li>
+ <li>NLP-точність ~87% — певний рівень шуму в Частка аналітики (%)</li>
+ <li>Реакції Telegram можуть занижуватись через API-обмеження</li>
+ <li>Не включає YouTube, Substack, сайти — тільки Telegram</li>
+ </ul>
+ </div>
+</div>
+
+<h2>Wave4: план наступного дослідження (Q3 2026)</h2>
+<table class="no-break">
+ <tr><th>Параметр</th><th>Wave3 (поточне)</th><th>Wave4 (план)</th></tr>
+ <tr><td>Розмір вибірки</td><td>31 канал</td><td>50+ каналів (+15 міжнародних бенчмарків)</td></tr>
+ <tr><td>Нові метрики</td><td>8 метрик</td><td>+3: різноманітність джерел, відповідність OPSEC, частота цитувань</td></tr>
+ <tr><td>NLP-модель</td><td>NLTK + кастомні словники</td><td>Fine-tuned модель на Defence/Cyber корпусі</td></tr>
+ <tr><td>Порівняння</td><td>31 канал між собою</td><td>+A/B POLYGON Defence vs. кластери (власні дані)</td></tr>
+ <tr><td>Платформи</td><td>Telegram</td><td>+Substack, +YouTube транскрипти</td></tr>
+</table>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">05 / Аудиторія</span>
+ <span class="ps-page">Стор. 13</span>
+</div>
+<div class="section-header">
+ <div class="sh-num">Розділ 05</div>
+ <div class="sh-title">Цільова аудиторія</div>
+ <div class="sh-sub">3 персони · Воронка залучення · TAM/SAM/SOM · Поведінкові паттерни</div>
+</div>
+
+<h2>Персони цільової аудиторії</h2>
+<div class="grid-3 no-break">
+ <div class="card card-cyan">
+ <div class="card-title">Олексій, 29 — Кібераналітик SOC L2</div>
+ <div class="tag-row"><span class="tag">Технічний</span><span class="tag">Лояльний</span><span class="tag">Платоспроможний</span></div>
+ <p style="font-size:.8rem;margin-top:6px">Працює в комерційному SOC, волонтерить в IT Army. Витрачає 45 хв/день на профільні канали. Шукає верифіковану інформацію про TTP рф та Defence-релевантні кіберзагрози.</p>
+ <p style="font-size:.78rem"><strong style="color:var(--green)">Потреба:</strong> Аналіз TTP + OSINT-методологія. Не хоче переказу — хоче розбору техніки атак на рівні MITRE ATT&CK.</p>
+ <p style="font-size:.78rem"><strong style="color:var(--red)">Біль:</strong> 90% україномовного контенту поверхневий. Якісна аналітика — тільки англійська.</p>
+ </div>
+ <div class="card card-amber">
+ <div class="card-title">Катерина, 34 — Policy Analyst, Think Tank</div>
+ <div class="tag-row"><span class="tag">Стратегічний</span><span class="tag">Платоспроможний</span><span class="tag">B2B</span></div>
+ <p style="font-size:.8rem;margin-top:6px">Аналітик безпекового think tank, готує доповіді для РНБО та міжнародних партнерів. Моніторить Defence Tech-ринок, потребує структурованої бази знань для цитування.</p>
+ <p style="font-size:.78rem"><strong style="color:var(--green)">Потреба:</strong> Систематизований контент із посиланнями на першоджерела, аналіз procurement-тенденцій, НАТО-стандарти.</p>
+ <p style="font-size:.78rem"><strong style="color:var(--red)">Біль:</strong> Немає єдиного україномовного ресурсу з перевіреними Defence Tech-даними для академічного цитування.</p>
+ </div>
+ <div class="card">
+ <div class="card-title">Максим, 22 — Студент, OSINT-ентузіаст</div>
+ <div class="tag-row"><span class="tag">Перспективний</span><span class="tag">Активний</span><span class="tag">Репостер</span></div>
+ <p style="font-size:.8rem;margin-top:6px">Студент кіберспеціальності, активно вчиться OSINT-методології. Будує кар'єру в розвідці або кібербезпеці. Ділиться матеріалами в студентських чатах → органічне зростання.</p>
+ <p style="font-size:.78rem"><strong style="color:var(--green)">Потреба:</strong> Практичні інструкції, розбір інструментів (Shodan, Maltego), кейси з реального застосування.</p>
+ <p style="font-size:.78rem"><strong style="color:var(--red)">Біль:</strong> Навчальні матеріали — або застарілі, або не адаптовані до Ukrainian Defense context.</p>
+ </div>
+</div>
+
+<h2>Сегментація аудиторії за рівнем технічної підготовки</h2>
+<table class="no-break">
+ <tr><th>Сегмент</th><th>Частка ЦА</th><th>Рівень підготовки</th><th>Контентні потреби</th><th>Монетиз. потенціал</th></tr>
+ <tr><td><strong>Фахівці-практики</strong></td><td>35%</td><td>Висока (SOC, CERT, OSINT-оператори)</td><td>TTP-аналіз, CVE, tool reviews</td><td><span class="mb-g">Найвищий</span></td></tr>
+ <tr><td><strong>Policy-аналітики</strong></td><td>20%</td><td>Стратегічна (think tanks, держсектор)</td><td>Стратегічний контекст, procurement</td><td><span class="mb-c">Високий</span></td></tr>
+ <tr><td><strong>Студенти та junior</strong></td><td>30%</td><td>Зростаюча (кіберспец, IR)</td><td>Освітній контент, практичні гайди</td><td><span class="mb-a">Середній</span></td></tr>
+ <tr><td><strong>Журналісти/медіа</strong></td><td>10%</td><td>Прикладна (Defence-репортери)</td><td>Верифікація фактів, довідкові дані</td><td><span class="mb-a">Середній</span></td></tr>
+ <tr><td><strong>Міжнародна аудиторія</strong></td><td>5%</td><td>Різна (NATO партнери, NGO)</td><td>Ukrainian perspective, OSINT-кейси</td><td><span class="mb-c">Зростаючий</span></td></tr>
+</table>
+</div>
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">05 / Аудиторія</span>
+ <span class="ps-page">Стор. 14</span>
+</div>
+
+<h2>Воронка залучення аудиторії</h2>
+<table class="no-break">
+ <tr><th>Стадія</th><th>Канали залучення</th><th>Конверсія</th><th>KPI</th></tr>
+ <tr><td><strong>AWARENESS</strong></td><td>SEO-контент на сайті, репости лідерів думки, згадки в профільних чатах, cross-post з партнерами</td><td>—</td><td>~50 000 охоплень/міс (М6)</td></tr>
+ <tr><td><strong>INTEREST</strong></td><td>Перший якісний матеріал, закріплений Welcome-пост, чіткий опис каналу</td><td>~8%</td><td>~4 000 нових підписників/міс</td></tr>
+ <tr><td><strong>CONSIDERATION</strong></td><td>Регулярний контент (3–4/тиждень), відповіді на коментарі, посилання на базу знань</td><td>~65%</td><td>30-денне утримання &gt;65%</td></tr>
+ <tr><td><strong>LOYALTY</strong></td><td>Реакції, репости, рекомендації. Core-читачі формують амбасадорів</td><td>~15% core</td><td>Частка репостів (%) &gt;4%, ER &gt;4.5%</td></tr>
+ <tr><td><strong>MONETIZATION</strong></td><td>Нативна реклама, пожертви, партнерства, Patreon</td><td>~3–5%</td><td>ARPU ~5–15 грн/підписник/міс</td></tr>
+</table>
+
+<h2>Lifecycle аудиторії: від новачка до амбасадора</h2>
+<table class="no-break">
+ <tr><th>Стадія</th><th>Термін</th><th>Тригер переходу</th><th>Редакційна дія</th></tr>
+ <tr><td>Новачок</td><td>0–7 днів</td><td>Welcome-пост + перші 3 публікації</td><td>Закріплений intro, чіткий UVP у шапці</td></tr>
+ <tr><td>Читач</td><td>1–4 тижні</td><td>Регулярне споживання, перші реакції</td><td>Стабільний ритм 3–4 пости/тиждень</td></tr>
+ <tr><td>Прихильник</td><td>1–3 місяці</td><td>Активні репости, коментарі</td><td>Відповіді на коментарі, Q&A-формат</td></tr>
+ <tr><td>Амбасадор</td><td>3+ місяці</td><td>Самостійно рекомендує канал у своїх мережах</td><td>Ексклюзивний контент, закрита спільнота (Фаза III)</td></tr>
+</table>
+
+<h2>Поведінкові паттерни споживання контенту</h2>
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title">Платформна поведінка ЦА</div>
+ <table>
+ <tr><th>Платформа</th><th>% ЦА</th><th>Тип споживання</th></tr>
+ <tr><td>Telegram</td><td>94%</td><td>Щоденний оперативний моніторинг</td></tr>
+ <tr><td>Веб-сайти</td><td>71%</td><td>Поглиблене читання аналітики</td></tr>
+ <tr><td>LinkedIn</td><td>48%</td><td>Профілювання, нетворкінг</td></tr>
+ <tr><td>YouTube</td><td>42%</td><td>Технічні огляди, навчальний контент</td></tr>
+ <tr><td>Twitter/X</td><td>38%</td><td>Breaking news, міжнар. аналітика</td></tr>
+ </table>
+ </div>
+ <div class="card">
+ <div class="card-title">Пікові години читання</div>
+ <p style="font-size:.82rem">За даними TGStat для Defence/Cyber каналів, максимальна відкриваність постів:</p>
+ <ul>
+ <li><strong>07:00–09:00</strong> — ранковий огляд, перед роботою</li>
+ <li><strong>12:00–13:30</strong> — обід, швидке читання</li>
+ <li><strong>20:00–23:00</strong> — вечірній аналіз, лонгріди</li>
+ </ul>
+ <p style="font-size:.78rem;margin-top:6px"><em>Стратегія публікацій:</em> Telegram-пости виходять о 07:30 або 20:30 для максимального охоплення першою хвилею.</p>
+ </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 15 — UVP / Конкурентна перевага
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">06 / Позиціонування</span>
+ <span class="ps-page">Стор. 15</span>
+</div>
+
+<h1>06 / Позиціонування та UVP</h1>
+<h2>Унікальна ціннісна пропозиція</h2>
+
+<div class="card-cyan no-break" style="margin-bottom:18px">
+ <div style="font-size:1.1rem;font-weight:700;color:var(--cyan);margin-bottom:8px">UVP — формулювання</div>
+ <div style="font-size:1rem;line-height:1.6;color:var(--text)">
+ «POLYGON Defence — єдине україномовне джерело <strong>верифікованої OSINT-аналітики</strong> ворожих
+ військових технологій, що перетворює складні технічні дані на зрозумілі висновки для фахівців, військових та журналістів.»
+ </div>
+</div>
+
+<h2>Три складові, що неможливо скопіювати</h2>
+<div class="grid-3 no-break">
+ <div class="card">
+ <div class="card-title" style="color:var(--cyan)">① OSINT-екосистема</div>
+ <p style="font-size:.82rem">Власна операційна екосистема нейтрального OSINT-дослідження виключно ворожих технологій. Напрацьовані OPSEC-протоколи, мережа верифікованих відкритих джерел, методологія перехресної перевірки фактів.</p>
+ <p style="font-size:.78rem;color:var(--sub);margin-top:6px"><em>Unfair advantage — вимагає місяців практики</em></p>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--amber)">② OSINT-верифікація</div>
+ <p style="font-size:.82rem">Увесь контент базується виключно на відкритих джерелах — будь-який читач може самостійно перевірити кожен факт. Чіткі OPSEC-межі: жодної інформації про ЗСУ, дислокацію, переміщення.</p>
+ <p style="font-size:.78rem;color:var(--sub);margin-top:6px"><em>Довіра = конкурентний актив</em></p>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--green)">③ Нішевий синтез</div>
+ <p style="font-size:.82rem">Єдиний україномовний проєкт, що <em>одночасно</em> поєднує Defence Tech + кібербезпеку + OSINT. Жоден з 31 проаналізованих каналів не охоплює всі три домени.</p>
+ <p style="font-size:.78rem;color:var(--sub);margin-top:6px"><em>Підтверджено wave3 (13 906 постів)</em></p>
+ </div>
+</div>
+
+<h2>Чому ціннісну пропозицію складно скопіювати</h2>
+<table class="no-break">
+ <tr><th>Елемент</th><th>Час на відтворення</th><th>Чому складно</th></tr>
+ <tr><td>OSINT-екосистема</td><td>6–12 місяців</td><td>Потребує польового досвіду, налагоджених протоколів безпеки та мережі верифікованих джерел</td></tr>
+ <tr><td>Довіра аудиторії</td><td>12–18 місяців</td><td>Будується послідовною якісною роботою, не може бути куплена</td></tr>
+ <tr><td>Комбінований домен</td><td>Постійно</td><td>Потребує одночасної експертизи в трьох сферах: Defence, Cyber, OSINT</td></tr>
+ <tr><td>Автентичний голос</td><td>Не відтворюється</td><td>Поєднання прикладного Defence-досвіду, кібербезпекової освіти та журналістської підготовки є нечесною перевагою</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 16 — Матриця позиціонування
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">06 / Позиціонування</span>
+ <span class="ps-page">Стор. 16</span>
+</div>
+
+<h2>Матриця позиціонування 2×2</h2>
+<p style="font-size:.84rem;margin-bottom:16px">Горизонтальна вісь — технічна глибина аналітики; вертикальна — рівень фокусу на Defence-тематиці. Четвертий квадрант структурно порожній.</p>
+
+<div class="no-break" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px">
+ <div style="display:grid;grid-template-columns:80px 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:0">
+ <!-- header row -->
+ <div style="grid-column:1;grid-row:1"></div>
+ <div style="grid-column:2;grid-row:1;text-align:center;padding:8px;font-size:.75rem;color:var(--sub);border-bottom:1px solid var(--border);font-weight:600">← Технічна глибина: НИЗЬКА</div>
+ <div style="grid-column:3;grid-row:1;text-align:center;padding:8px;font-size:.75rem;color:var(--cyan);border-bottom:1px solid var(--border);font-weight:600">Технічна глибина: ВИСОКА →</div>
+ <!-- row 1 -->
+ <div style="grid-column:1;grid-row:2;writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);text-align:center;padding:8px;font-size:.72rem;color:var(--amber);font-weight:600;border-right:1px solid var(--border)">Defence-фокус: ВИСОКИЙ ↑</div>
+ <div style="grid-column:2;grid-row:2;padding:18px;background:var(--bg2);border-right:1px solid var(--border);border-bottom:1px solid var(--border)">
+ <div style="font-size:.8rem;font-weight:700;color:var(--amber);margin-bottom:6px">Q1 — Операт. новини</div>
+ <div style="font-size:.78rem;color:var(--sub)">Defence Express<br>Мілітарний<br>officer_33<br>stanislav_osman</div>
+ <div style="font-size:.72rem;color:var(--sub);margin-top:6px;font-style:italic">Оперативність ↑, аналітика ↓</div>
+ </div>
+ <div style="grid-column:3;grid-row:2;padding:18px;background:rgba(0,210,255,.06);border-bottom:1px solid var(--border);position:relative">
+ <div style="position:absolute;top:8px;right:8px;background:var(--cyan);color:#000;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:3px">ЦІЛЬ</div>
+ <div style="font-size:.8rem;font-weight:700;color:var(--cyan);margin-bottom:6px">Q4 — СТРУКТУРНО ПОРОЖНІЙ</div>
+ <div style="font-size:1.1rem;font-weight:900;color:var(--cyan);margin:8px 0">▶ POLYGON Defence</div>
+ <div style="font-size:.78rem;color:var(--text)">Технічна аналітика + Defence + OSINT + Українська мова</div>
+ </div>
+ <!-- row 2 -->
+ <div style="grid-column:1;grid-row:3;writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);text-align:center;padding:8px;font-size:.72rem;color:var(--sub);font-weight:600;border-right:1px solid var(--border)">↓ Defence-фокус: НИЗЬКИЙ</div>
+ <div style="grid-column:2;grid-row:3;padding:18px;background:var(--bg2);border-right:1px solid var(--border)">
+ <div style="font-size:.8rem;font-weight:700;color:var(--sub);margin-bottom:6px">Q2 — Загальні новини</div>
+ <div style="font-size:.78rem;color:var(--sub)">Загальноновинні TG<br>kiber_boroshno (гумор)<br>Загальна преса</div>
+ </div>
+ <div style="grid-column:3;grid-row:3;padding:18px;background:var(--bg2)">
+ <div style="font-size:.8rem;font-weight:700;color:var(--sub);margin-bottom:6px">Q3 — ІТ-медіа та OSINT</div>
+ <div style="font-size:.78rem;color:var(--sub)">DOU.ua, AIN.ua<br>War on the Rocks<br>Bellingcat (EN)<br>yigal_levin (глибина)</div>
+ </div>
+ </div>
+</div>
+
+<div class="card-amber no-break">
+ <div class="card-title">Висновок позиціонування</div>
+ <p style="font-size:.84rem">Квадрант «висока технічна глибина + високий Defence-фокус» є <strong>структурно порожнім</strong> в україномовному медіапросторі. Жоден з 31 каналу wave3 не займає цю позицію одночасно за всіма п'ятьма критеріями. POLYGON Defence цілеспрямовано займає цей квадрант, реалізуючи синергію технічної аналітики, OSINT-методології та україномовного нішевого фокусу.</p>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 17 — Lean Canvas (текстова частина)
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">07 / Бізнес-модель</span>
+ <span class="ps-page">Стор. 17</span>
+</div>
+
+<h1>07 / Бізнес-модель: Lean Canvas</h1>
+<h2>Методологічна основа</h2>
+<p style="font-size:.84rem;margin-bottom:14px">Бізнес-модель POLYGON Defence розроблено за методологією Lean Canvas (Ash Maurya, <em>Running Lean</em>, 2022) — адаптацією Business Model Canvas для ранніх стартапів, що фокусується на ключових ризиках та гіпотезах, а не на структурі усталеного бізнесу.</p>
+
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title">Проблема</div>
+ <ul>
+ <li style="font-size:.8rem">Відсутність централізованого україномовного аналітичного джерела у сфері Defence Tech</li>
+ <li style="font-size:.8rem">Надмір дезінформації та маніпуляцій з технічною тематикою</li>
+ <li style="font-size:.8rem">Фрагментарність: якісна аналітика лише англійською, тематичні канали — без синтезу</li>
+ </ul>
+ <div style="margin-top:8px;font-size:.76rem;color:var(--sub)"><strong>Наявні альтернативи:</strong> самомоніторинг EN-джерел; підписка на 5–7 окремих каналів; повна відсутність аналітики</div>
+ </div>
+ <div class="card">
+ <div class="card-title">Рішення (MVP)</div>
+ <ul>
+ <li style="font-size:.8rem"><strong>Telegram-канал</strong> — 3–4 пости/тиждень: аналітичні огляди, розбори техніки рф, OSINT-кейси</li>
+ <li style="font-size:.8rem"><strong>Сайт-база знань</strong> — 2 лонгріди/місяць (3000+ слів), SEO-трафік, постійний архів</li>
+ </ul>
+ <div style="margin-top:8px;font-size:.76rem;color:var(--sub)">Bootstrap-запуск: стартовий бюджет ~626 грн ($15) — домен + хостинг</div>
+ </div>
+</div>
+
+<div class="grid-2 no-break" style="margin-top:12px">
+ <div class="card">
+ <div class="card-title">Сегменти аудиторії</div>
+ <ul>
+ <li style="font-size:.8rem"><strong>Фахівці Defence Tech / ІТ</strong> — інженери, розробники, кібербезпека</li>
+ <li style="font-size:.8rem"><strong>Офіцери ЗСУ</strong> — технічні підрозділи: РЕБ, дрони, зв'язок, кіберзахист</li>
+ <li style="font-size:.8rem"><strong>Журналісти / редактори</strong> — мультиплікатори охоплення</li>
+ </ul>
+ <div style="margin-top:8px;font-size:.76rem;color:var(--sub)"><strong>Early adopters:</strong> ІТ-фахівці 25–35 р., підписані на 2+ Defence-канали, ER >5%</div>
+ </div>
+ <div class="card">
+ <div class="card-title">Ключові метрики (KPI)</div>
+ <ul>
+ <li style="font-size:.8rem">500 підписників — MVP (міс. 1–6)</li>
+ <li style="font-size:.8rem">2 000 підписників — Фаза II (міс. 7–18)</li>
+ <li style="font-size:.8rem">5 000 підписників — Фаза III (міс. 19–36)</li>
+ <li style="font-size:.8rem">ER ≥8% на старті → підтримка ≥5% на масштабі</li>
+ <li style="font-size:.8rem">Органічний коефіцієнт поширення (Viral Coefficient) ≥1.2</li>
+ </ul>
+ </div>
+</div>
+
+<div class="grid-2 no-break" style="margin-top:12px">
+ <div class="card">
+ <div class="card-title">Канали дистрибуції</div>
+ <ul>
+ <li style="font-size:.8rem"><strong>Telegram</strong> — основний: прямий доступ без алгоритмів, 94% ЦА</li>
+ <li style="font-size:.8rem"><strong>Сайт / SEO</strong> — органічний довгостроковий трафік</li>
+ <li style="font-size:.8rem"><strong>LinkedIn</strong> — B2B-аудиторія, нетворкінг Defence/Cyber</li>
+ <li style="font-size:.8rem"><strong>Реферальне поширення</strong> — журналісти та лідери думки ЦА</li>
+ </ul>
+ </div>
+ <div class="card">
+ <div class="card-title">Нечесна перевага (Unfair Advantage)</div>
+ <p style="font-size:.8rem">Поєднання трьох нереплікованих активів: власна OSINT-екосистема аналізу ворожих технологій + профільна кіберосвіта + академічна журналістська база. Жоден конкурент не має всіх трьох одночасно.</p>
+ </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 18 — Lean Canvas (візуалізація)
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">07 / Бізнес-модель</span>
+ <span class="ps-page">Стор. 18</span>
+</div>
+
+<h2>Lean Canvas — Повна таблиця</h2>
+
+<div class="no-break" style="font-size:.76rem">
+<table>
+ <tr>
+ <th style="width:20%">Проблема</th>
+ <th style="width:20%">Рішення</th>
+ <th style="width:20%">UVP</th>
+ <th style="width:20%">Нечесна перевага</th>
+ <th style="width:20%">Сегменти</th>
+ </tr>
+ <tr>
+ <td style="vertical-align:top">
+ 1. Відсутність україномовного Defence+Cyber+OSINT медіа<br><br>
+ 2. Дезінформація у технічній сфері<br><br>
+ 3. Мовний бар'єр якісної аналітики (EN)
+ </td>
+ <td style="vertical-align:top">
+ <strong>Telegram-канал:</strong><br>
+ 3–4 пости/тиждень<br>
+ аналіз техніки рф<br>
+ OSINT-кейси<br><br>
+ <strong>Сайт-база знань:</strong><br>
+ 2 лонгріди/міс<br>
+ SEO-архів
+ </td>
+ <td style="vertical-align:top;background:rgba(0,210,255,.04)">
+ <strong>«POLYGON Defence — єдине україномовне джерело верифікованої OSINT-аналітики ворожих технологій, що перетворює складні технічні дані на зрозумілі висновки для фахівців, військових та журналістів»</strong>
+ </td>
+ <td style="vertical-align:top">
+ OSINT-екосистема та верифікаційна методологія<br><br>
+ Академічна база з кібербезпеки (ВІТІ)<br><br>
+ Кіберосвіта (ВІТІ, кібербезпека)<br><br>
+ Журналістська база (ЛНУ)
+ </td>
+ <td style="vertical-align:top">
+ ІТ/Defence-фахівці<br><br>
+ Офіцери ЗСУ (техн. підрозділи)<br><br>
+ Журналісти/редактори<br><br>
+ <em>Early adopters:</em><br>25–35 р., ER >5%
+ </td>
+ </tr>
+</table>
+</div>
+
+<div class="no-break" style="font-size:.76rem;margin-top:12px">
+<table>
+ <tr>
+ <th style="width:25%">Ключові метрики</th>
+ <th style="width:25%">Канали</th>
+ <th style="width:25%">Структура витрат</th>
+ <th style="width:25%">Потоки доходів</th>
+ </tr>
+ <tr>
+ <td style="vertical-align:top">
+ Підписники TG<br>
+ ER (Engagement Rate)<br>
+ Organic Viral Coeff.<br>
+ Донати/міс<br>
+ Reach Score
+ </td>
+ <td style="vertical-align:top">
+ Telegram (основний)<br>
+ Сайт / SEO<br>
+ LinkedIn (B2B)<br>
+ Реферальне поширення
+ </td>
+ <td style="vertical-align:top">
+ Домен: ~100 грн/рік<br>
+ Хостинг: ~526 грн/рік<br>
+ <strong>Старт (one-time): ~626 грн ($15)</strong><br>
+ TGStat Pro: ~1 500 грн/міс<br>
+ Shodan Freelancer: ~800 грн/міс<br>
+ <strong>OPEX/міс: ~2 352 грн (~$56)</strong><br><br>
+ Час автора: ~15–20 год/тиждень
+ </td>
+ <td style="vertical-align:top">
+ Фаза І: донати<br>
+ Фаза ІІ: нативна реклама<br>
+ Фаза ІІІ: гранти + B2B-звіти<br>
+ Довгостр.: консалтинг
+ </td>
+ </tr>
+</table>
+</div>
+
+<div class="card-cyan no-break" style="margin-top:16px">
+ <div class="card-title">Bootstrap-логіка: чому $15, а не $150 000</div>
+ <p style="font-size:.82rem">Стандартний медіастартап потребує $50 000–$200 000 (офіс, команда, техніка). POLYGON Defence запускається як <strong>соло-проєкт creator economy</strong>: єдиний ресурс — час та інтелектуальна праця автора. Стартовий бюджет ~626 грн ($15) закриває лише технічну інфраструктуру. Це усуває ризики боргового навантаження, зберігає редакційну незалежність та дозволяє тестувати гіпотези без фінансових втрат.</p>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 19 — Потоки доходів та монетизація
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">08 / Фінансова модель</span>
+ <span class="ps-page">Стор. 19</span>
+</div>
+
+<h1>08 / Фінансова модель</h1>
+<h2>Потоки доходів та поетапна монетизація</h2>
+
+<div class="grid-3 no-break">
+ <div class="card">
+ <div class="card-title" style="color:var(--cyan)">Фаза І · Міс. 1–6</div>
+ <div style="font-size:.76rem;color:var(--sub);margin-bottom:8px">Bootstrap-старт · MVP</div>
+ <div class="metric-badge" style="background:rgba(0,210,255,.1);color:var(--cyan)">0 → 500 підписників</div>
+ <ul style="font-size:.78rem;margin-top:8px">
+ <li>Перевірка гіпотези контенту</li>
+ <li>Органічне зростання</li>
+ <li>Донати від лояльної аудиторії</li>
+ </ul>
+ <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+ <div style="font-size:.76rem;color:var(--sub)">Прогноз доходів (брутто):</div>
+ <div style="font-size:.9rem;font-weight:700;color:var(--cyan)">до 5 000 грн/міс</div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--amber)">Фаза ІІ · Міс. 7–18</div>
+ <div style="font-size:.76rem;color:var(--sub);margin-bottom:8px">Активна монетизація</div>
+ <div class="metric-badge" style="background:rgba(245,158,11,.1);color:var(--amber)">500 → 5 000 підписників</div>
+ <ul style="font-size:.78rem;margin-top:8px">
+ <li>Диверсифікація доходів</li>
+ <li>Нативна реклама (від 1 000 підп.)</li>
+ <li>Запуск сайту + лонгрідів</li>
+ </ul>
+ <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+ <div style="font-size:.76rem;color:var(--sub)">Прогноз доходів (брутто):</div>
+ <div style="font-size:.9rem;font-weight:700;color:var(--amber)">5 000–23 000 грн/міс</div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--green)">Фаза ІІІ · Міс. 19–36</div>
+ <div style="font-size:.76rem;color:var(--sub);margin-bottom:8px">Масштабування</div>
+ <div class="metric-badge" style="background:rgba(34,197,94,.1);color:var(--green)">5 000+ підписників</div>
+ <ul style="font-size:.78rem;margin-top:8px">
+ <li>Гранти (NED, USAID, IJF)</li>
+ <li>B2B-аналітичні звіти</li>
+ <li>Закрита спільнота / Boosty</li>
+ <li>Консалтинг Defence Tech</li>
+ </ul>
+ <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+ <div style="font-size:.76rem;color:var(--sub)">Прогноз доходів (брутто / нетто):</div>
+ <div style="font-size:.9rem;font-weight:700;color:var(--green)">до 45 000 грн/міс брутто / ~40 500 грн нетто</div>
+ </div>
+ </div>
+</div>
+
+<h2 style="margin-top:16px">Детальна розбивка потоків доходів</h2>
+<table class="no-break">
+ <tr><th>Джерело</th><th>Фаза</th><th>Умова активації</th><th>Прогноз/міс</th><th>Оподаткування</th></tr>
+ <tr><td>Донати (Buy Me a Coffee / Monobank)</td><td>І→ІІ→ІІІ</td><td>Перша аудиторія</td><td>1K → 5K → 30K грн</td><td>ПДФО 18%+ВЗ 5% (Фаза І); ФОП 3гр ЄП 5% (Фаза ІІ+)</td></tr>
+ <tr><td>Нативна реклама</td><td>ІІ→ІІІ</td><td>≥1 000 підписників</td><td>0 → 5K → 15K грн</td><td>ФОП 3 група</td></tr>
+ <tr><td>Гранти (NED, USAID, IJF)</td><td>ІІ→ІІІ</td><td>ФОП + публічна редполітика</td><td>Разовий: 50K–500K грн</td><td>ФОП 3гр + НГО для великих грантів</td></tr>
+ <tr><td>B2B-аналітичні звіти</td><td>ІІІ</td><td>≥5 000 підписників + репутація</td><td>5K–15K грн/звіт</td><td>ФОП 3 група</td></tr>
+ <tr><td>Закрита спільнота</td><td>ІІІ</td><td>Доведена якість контенту</td><td>5K–10K грн</td><td>ФОП 3 група</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 20 — Аналіз беззбитковості та ризики
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">08 / Фінансова модель</span>
+ <span class="ps-page">Стор. 20</span>
+</div>
+
+<h2>Стартовий бюджет та аналіз беззбитковості</h2>
+
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title">Структура стартових витрат</div>
+ <table style="font-size:.8rem">
+ <tr><th>Стаття</th><th>Сума (грн)</th><th>Сума ($)</th></tr>
+ <tr><td>Реєстрація домену (.ua/.com)</td><td>100</td><td>~$2.5</td></tr>
+ <tr><td>Хостинг на рік (VPS/shared)</td><td>526</td><td>~$12.5</td></tr>
+ <tr><td><strong>Разом стартових витрат</strong></td><td><strong>626</strong></td><td><strong>~$15</strong></td></tr>
+ <tr><td>Амортизація хостингу/домену</td><td>~52</td><td>~$1.25</td></tr>
+ <tr><td><strong>+ TGStat Pro (аналітика)</strong></td><td><strong>~1 500</strong></td><td>~$36</td></tr>
+ <tr><td><strong>+ Shodan Freelancer (OSINT)</strong></td><td><strong>~800</strong></td><td>~$19</td></tr>
+ <tr style="background:rgba(245,158,11,.08)"><td><strong>Реальний OPEX/міс</strong></td><td><strong>~2 352</strong></td><td>~$56</td></tr>
+ </table>
+ <p style="font-size:.76rem;color:var(--sub);margin-top:8px">Для порівняння: стандартний медіастартап — $50K–$200K</p>
+ </div>
+ <div class="card">
+ <div class="card-title">Точка беззбитковості (скоригована)</div>
+ <p style="font-size:.82rem">Покриття реального OPEX <strong>~2 352 грн/міс</strong>:</p>
+ <div class="metric-badge" style="margin:8px 0;background:rgba(34,197,94,.1);color:var(--green)">24 донатери × 100 грн ≈ покриття OPEX</div>
+ <p style="font-size:.82rem">Досягається при <strong>~1 000–1 200 підписників</strong><br><span style="font-size:.78rem;color:var(--sub)">(ER 5% → 50–60 активних; конверсія 1.5–2%)</span></p>
+ <div class="metric-badge" style="background:rgba(0,210,255,.1);color:var(--cyan)">Break-even операційний — М5–М6</div>
+ <p style="font-size:.76rem;color:var(--sub);margin-top:6px">Або: 1 нативна інтеграція ~3 000–5 000 грн покриває OPEX при 500+ підп. (без донатерів).</p>
+ <div class="metric-badge" style="margin-top:10px;background:rgba(245,158,11,.1);color:var(--amber)">ROI стартових витрат ($15) — М8</div>
+ </div>
+</div>
+
+<h2 style="margin-top:16px">Три фінансових сценарії</h2>
+<table class="no-break">
+ <tr><th>Сценарій</th><th>ER</th><th>Зростання підп.</th><th>Дохід на 3-й рік</th><th>Дії</th></tr>
+ <tr>
+ <td><span style="color:var(--green);font-weight:700">Оптимістичний</span></td>
+ <td>>10%</td>
+ <td>Стабільне +500/міс</td>
+ <td>50 000–80 000 грн/міс</td>
+ <td>Гранти + стабільна реклама</td>
+ </tr>
+ <tr>
+ <td><span style="color:var(--amber);font-weight:700">Базовий</span></td>
+ <td>5–8%</td>
+ <td>+200–300/міс</td>
+ <td>20 000–35 000 грн/міс</td>
+ <td>Беззбитковість, поступовий ріст</td>
+ </tr>
+ <tr>
+ <td><span style="color:var(--red);font-weight:700">Песимістичний</span></td>
+ <td><3%</td>
+ <td>Повільне +50–100/міс</td>
+ <td><5 000 грн/міс</td>
+ <td>Pivot стратегії на міс. 8–10</td>
+ </tr>
+</table>
+
+<h2 style="margin-top:14px">Грантові можливості</h2>
+<table class="no-break">
+ <tr><th>Донор</th><th>Програма</th><th>Розмір гранту</th><th>Умови</th></tr>
+ <tr><td>NED (National Endowment for Democracy)</td><td>Media Freedom</td><td>$10K–$50K</td><td>ФОП/НГО, публічна редполітика</td></tr>
+ <tr><td>USAID / Internews</td><td>Media Dev Ukraine</td><td>$15K–$100K</td><td>Підтверджена аудиторія</td></tr>
+ <tr><td>IJF (International Journalism Festival)</td><td>Digital Media</td><td>€5K–€30K</td><td>6+ міс публічної роботи</td></tr>
+ <tr><td>Ukrainian Media Fund</td><td>Локальна підтримка</td><td>50K–300K грн</td><td>Реєстрація в Україні</td></tr>
+
+<h2 style="margin-top:14px">Порівняння моделей оподаткування</h2>
+<table class="no-break">
+ <tr><th>Фаза</th><th>Статус</th><th>Ставка</th><th>Чистий дохід (%)</th><th>Оптимальна форма</th></tr>
+ <tr>
+ <td>Фаза І (старт проєкту)</td>
+ <td>Фізична особа</td>
+ <td>ПДФО 18% + ВЗ 5% = 23%</td>
+ <td style="color:var(--amber)">77%</td>
+ <td>Авторська винагорода</td>
+ </tr>
+ <tr>
+ <td>Фаза ІІ–ІІІ</td>
+ <td>ФОП 3 група</td>
+ <td>ЄП 5% + ЄСВ ~1 760 грн/міс.</td>
+ <td style="color:var(--green)">~88–92%</td>
+ <td>ФОП 3 група (оптимально)</td>
+ </tr>
+ <tr>
+ <td>Фаза ІІІ (гранти)</td>
+ <td>ФОП або НГО</td>
+ <td>Цільовий характер виплат</td>
+ <td style="color:var(--green)">До 95%</td>
+ <td>НГО для великих грантів (NED, USAID)</td>
+ </tr>
+</table>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 21 — Контент-стратегія: 4 тематичні пілони
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">09 / Контент-стратегія</span>
+ <span class="ps-page">Стор. 21</span>
+</div>
+
+<h1>09 / Контент-стратегія</h1>
+<h2>Чотири тематичні пілони</h2>
+<p style="font-size:.84rem;margin-bottom:16px">Контент-стратегія POLYGON Defence структурована навколо чотирьох пілонів — кожен покриває окремий вимір конфлікту в технологічному просторі.</p>
+
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title" style="color:var(--cyan)">Пілон 1 — Технічний аналіз ворожих систем</div>
+ <p style="font-size:.82rem">Детальна деконструкція зразків військової техніки та озброєння збройних сил рф на основі відкритих джерел: технічні характеристики, архітектура систем, компонентна база, аналіз вразливостей та обмежень. Включає геолокацію, аналіз маркувань і обладнання за фото/відео.</p>
+ <div style="margin-top:8px;font-size:.76rem;color:var(--sub)">
+ <strong>Приклади:</strong> «ZALA Lancet-3: архітектура системи наведення на основі OSINT»; «Орлан-10: компонентна база після 2024 санкцій»
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--red)">Пілон 2 — Кібернетичний компонент</div>
+ <p style="font-size:.82rem">Аналіз діяльності російських APT-груп проти критичної інфраструктури та оборонного сектору України. Розбір кібератак, TTP (Tactics, Techniques, Procedures) за фреймворком MITRE ATT&amp;CK, моніторинг кіберзагроз у Defence-сегменті.</p>
+ <div style="margin-top:8px;font-size:.76rem;color:var(--sub)">
+ <strong>Приклади:</strong> «Sandworm 2025: нові TTP проти енергетики»; «Аналіз фішингової кампанії проти ОПК України»
+ </div>
+ </div>
+</div>
+
+<div class="grid-2 no-break" style="margin-top:12px">
+ <div class="card">
+ <div class="card-title" style="color:var(--amber)">Пілон 3 — Тренди Defence Tech</div>
+ <p style="font-size:.82rem">Глобальні та українські інновації в оборонних технологіях: безпілотні системи (UAS), AI/ML у military-задачах, радіоелектронна боротьба, системи C4ISR. Порівняльний аналіз рішень, що впроваджуються в ЗСУ та арміях союзників.</p>
+ <div style="margin-top:8px;font-size:.76rem;color:var(--sub)">
+ <strong>Приклади:</strong> «Edge AI в дронах: порівняння NVIDIA Jetson vs. Qualcomm Snapdragon»; «BRAVE1: стан екосистеми 2025»
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--green)">Пілон 4 — OSINT-методологія</div>
+ <p style="font-size:.82rem">Освітній напрям: навчальні матеріали та кейси з верифікації інформації, геолокації, аналізу зображень. Підвищення медіаграмотності аудиторії — формування культури критичного споживання інформації про технології.</p>
+ <div style="margin-top:8px;font-size:.76rem;color:var(--sub)">
+ <strong>Приклади:</strong> «Як геолокувати за тінями: практичний гайд»; «5 інструментів для аналізу супутникових знімків»
+ </div>
+ </div>
+</div>
+
+<h2 style="margin-top:14px">Баланс пілонів у контент-плані</h2>
+<table class="no-break">
+ <tr><th>Пілон</th><th>Частка постів</th><th>Частота</th><th>Формат</th></tr>
+ <tr><td>Технічний аналіз ворожих систем</td><td>35%</td><td>1–2 рази/тиждень</td><td>Розбір (600–1200 симв.) + лонгрід/міс</td></tr>
+ <tr><td>Кібернетичний компонент</td><td>25%</td><td>1 раз/тиждень</td><td>Огляд (400–600 симв.) + глибокий розбір</td></tr>
+ <tr><td>Тренди Defence Tech</td><td>25%</td><td>1 раз/тиждень</td><td>Аналітичний огляд + лонгрід/місяць</td></tr>
+ <tr><td>OSINT-методологія</td><td>15%</td><td>2 рази/місяць</td><td>Гайд, кейс, Q&amp;A</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 22 — Формати контенту
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">09 / Контент-стратегія</span>
+ <span class="ps-page">Стор. 22</span>
+</div>
+
+<h2>Система форматів контенту</h2>
+
+<table class="no-break">
+ <tr>
+ <th style="width:20%">Формат</th>
+ <th style="width:15%">Обсяг</th>
+ <th style="width:20%">Платформа</th>
+ <th style="width:45%">Призначення та особливості</th>
+ </tr>
+ <tr>
+ <td><strong>Оперативний коментар</strong></td>
+ <td>400–600 симв.</td>
+ <td>Telegram</td>
+ <td>Швидке реагування на нові події: перший аналітичний погляд на нові зразки техніки, кібератаки чи OSINT-знахідки. Публікується протягом 2–4 годин після події.</td>
+ </tr>
+ <tr>
+ <td><strong>Детальний розбір</strong></td>
+ <td>600–1 200 симв.</td>
+ <td>Telegram</td>
+ <td>Проміжний формат між постом і лонгрідом. Глибше розкриває тему: характеристики систем, TTP кіберзагроз, порівняльний аналіз. Адаптований для мобільного читання.</td>
+ </tr>
+ <tr>
+ <td><strong>Лонгрід</strong></td>
+ <td>3 000+ слів</td>
+ <td>Сайт</td>
+ <td>Флагманський продукт. Комплексні дослідження з десятками відкритих джерел, інтерактивними елементами, картами. 2 рази/місяць. SEO-оптимізований для пошуку.</td>
+ </tr>
+ <tr>
+ <td><strong>Інфографіка</strong></td>
+ <td>Візуал</td>
+ <td>Telegram + Сайт</td>
+ <td>Схеми систем, карти театру операцій, діаграми компонентної бази. Планується з Фази ІІ після залучення фрілансера-дизайнера або засвоєння Canva/Figma.</td>
+ </tr>
+ <tr>
+ <td><strong>Q&amp;A (Питання-Відповідь)</strong></td>
+ <td>Серія постів</td>
+ <td>Telegram</td>
+ <td>Щомісячний інтерактивний формат: читачі надсилають запитання технічного характеру — автор відповідає з посиланнями на OSINT-джерела. Формує лояльну спільноту.</td>
+ </tr>
+</table>
+
+<!-- ── Website UI Mockup ── -->
+<div class="mockup-section no-break">
+<h3 class="mockup-h">Візуалізація інтерфейсу сайту-бази знань</h3>
+<p class="mockup-intro">
+Сайт (Hugo + GitHub Pages) функціонує як постійна аналітична бібліотека —
+на відміну від Telegram-стрічки, що «забуває», сайт накопичує цінність роками та індексується в пошукових системах.
+Флагманський продукт — лонгріди 3&nbsp;000+ слів; решта форматів агрегується у картковій сітці.
+</p>
+<div class="web-frame">
+  <!-- browser chrome -->
+  <div class="web-chrome">
+    <div class="web-dots">
+      <div class="web-dot wd-r"></div>
+      <div class="web-dot wd-y"></div>
+      <div class="web-dot wd-g"></div>
+    </div>
+    <div class="web-url">polygon-defence.com</div>
+  </div>
+  <!-- site nav -->
+  <div class="web-nav-bar">
+    <div class="web-logo">
+      <span class="web-logo-hex">⬡</span>
+      <span class="web-logo-name">POLYGON Defence</span>
+      <span class="web-logo-tag">Defence Tech · OSINT · Кібербезпека</span>
+    </div>
+    <ul class="web-navlinks">
+      <li class="wn-active">Пульс</li>
+      <li>База знань</li>
+      <li>Гайди</li>
+      <li>Про нас</li>
+    </ul>
+  </div>
+  <!-- hero article -->
+  <div class="web-hero">
+    <div class="web-hero-inner">
+      <div class="web-hero-eyebrow">Флагманський лонгрід · Логістика · OSINT</div>
+      <div class="web-hero-title">Архітектура ланцюгів постачання компонентів для БПЛА «Ланцет»: аналіз митних декларацій та промислових реєстрів</div>
+      <div class="web-hero-meta">
+        <span class="web-badge wb-c">Лонгрід</span>
+        <span class="web-badge wb-a">OSINT</span>
+        <span class="web-badge wb-g">Defence Tech</span>
+        <span class="web-hero-reading">14 травня 2026 · ⏱ 22 хв · 3 400 слів</span>
+      </div>
+    </div>
+    <div class="web-hero-thumb">
+      <div class="web-hero-thumb-label">Схема<br>постачання<br>компонентів</div>
+    </div>
+  </div>
+  <!-- article grid -->
+  <div class="web-content">
+    <div class="web-sec-label">Нові матеріали</div>
+    <div class="web-grid-3">
+      <div class="web-card">
+        <div class="wc-tag wc-defence">Defence Tech</div>
+        <div class="wc-title">Еволюція окопного РЕБ рф: від Р-330Ж до Волнорез-ПРО</div>
+        <div class="wc-meta">08 травня 2026</div>
+        <div class="wc-read">⏱ 12 хв · Детальний розбір</div>
+      </div>
+      <div class="web-card">
+        <div class="wc-tag wc-defence">Defence Tech</div>
+        <div class="wc-title">Тактичні ретранслятори Аквілон: архітектура та зони покриття</div>
+        <div class="wc-meta">03 травня 2026</div>
+        <div class="wc-read">⏱ 9 хв · Технічний аналіз</div>
+      </div>
+      <div class="web-card">
+        <div class="wc-tag wc-cyber">Cyber</div>
+        <div class="wc-title">Аналіз TTP угруповання Sandworm: нові вектори 2025–2026</div>
+        <div class="wc-meta">29 квітня 2026</div>
+        <div class="wc-read">⏱ 17 хв · MITRE ATT&amp;CK</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /web-frame -->
+</div><!-- /mockup-section -->
+
+
+<h2 style="margin-top:16px">Розклад публікацій (тижневий ритм)</h2>
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title">MVP-ритм (Фаза І, 3–4 пости/тиждень)</div>
+ <table style="font-size:.78rem">
+ <tr><td><strong>Пн</strong></td><td>Технічний огляд (пілон 1 або 3)</td></tr>
+ <tr><td><strong>Ср</strong></td><td>Кіберкомпонент або OSINT-кейс</td></tr>
+ <tr><td><strong>Пт</strong></td><td>Детальний розбір (600–1200 симв.)</td></tr>
+ <tr><td><strong>Нд</strong></td><td>Дайджест тижня (опціонально)</td></tr>
+ </table>
+ <p style="font-size:.75rem;color:var(--sub);margin-top:6px">Пости виходять о <strong>07:30</strong> або <strong>20:30</strong> — пікові години читання Defence-каналів (TGStat)</p>
+ </div>
+ <div class="card">
+ <div class="card-title">Масштабований ритм (Фаза ІІ+, 5–7 постів/тиждень)</div>
+ <table style="font-size:.78rem">
+ <tr><td><strong>Пн</strong></td><td>Технічний розбір (пілон 1)</td></tr>
+ <tr><td><strong>Вт</strong></td><td>Кіберзагроза тижня (пілон 2)</td></tr>
+ <tr><td><strong>Ср</strong></td><td>OSINT-кейс (пілон 4)</td></tr>
+ <tr><td><strong>Чт</strong></td><td>Defence Tech тренд (пілон 3)</td></tr>
+ <tr><td><strong>Пт</strong></td><td>Лонгрід (2 рази/міс) або розбір</td></tr>
+ <tr><td><strong>Сб</strong></td><td>Дайджест / Q&amp;A</td></tr>
+ </table>
+ </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 23 — Редакційна політика
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">09 / Контент-стратегія</span>
+ <span class="ps-page">Стор. 23</span>
+</div>
+
+<h2>Редакційна політика POLYGON Defence</h2>
+<p style="font-size:.84rem;margin-bottom:14px">Редакційна політика — базові принципи, що формують стандарти роботи та довіру аудиторії. Публікується у відкритому доступі.</p>
+
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title" style="color:var(--cyan)">① Стандарт OSINT</div>
+ <p style="font-size:.82rem">Виключно відкриті, публічно доступні джерела. Використання інсайдерської чи нелегально отриманої інформації категорично заборонено. Кожен факт підлягає мультиджерельній верифікації (мінімум 2 незалежні джерела).</p>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--red)">② OPSEC — абсолютний пріоритет</div>
+ <p style="font-size:.82rem">У матеріалах ніколи не розкривається: дислокація підрозділів ЗСУ, переміщення техніки, позиції, тактичні плани. Аналізується виключно ворожа сторона на основі публічних даних. OPSEC важливіший за ексклюзивність.</p>
+ </div>
+</div>
+
+<div class="grid-2 no-break" style="margin-top:12px">
+ <div class="card">
+ <div class="card-title" style="color:var(--amber)">③ Нейтральний аналітичний тон</div>
+ <p style="font-size:.82rem">Зважений, об'єктивний стиль без пропагандистських наративів та емоційних оцінок. Мета — надати якісний аналіз та факти для формування власних висновків. Не «переможемо», а «ось технічні дані».</p>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--green)">④ Прозорість джерел</div>
+ <p style="font-size:.82rem">Кожен аналітичний матеріал містить перелік використаних джерел. Публічне виправлення помилок <em>без видалення оригінального тексту</em> — помилки виправляються відкрито з поміткою про зміни. «Ми помилилися» будує більше довіри, ніж тихе видалення.</p>
+ </div>
+</div>
+
+<div class="card no-break" style="margin-top:12px">
+ <div class="card-title">⑤ Редакційна незалежність та комерційні межі</div>
+ <div class="grid-2" style="gap:12px">
+ <div>
+ <p style="font-size:.82rem"><strong>Дозволено:</strong></p>
+ <ul style="font-size:.78rem">
+ <li>Нативна реклама ІТ/Defence-брендів, що відповідає тематиці</li>
+ <li>Партнерські матеріали з чітким позначенням «Реклама»</li>
+ <li>Гранти від незалежних медіафондів (NED, IJF тощо)</li>
+ </ul>
+ </div>
+ <div>
+ <p style="font-size:.82rem"><strong>Заборонено:</strong></p>
+ <ul style="font-size:.78rem">
+ <li>Реклама, що суперечить редполітиці або OPSEC</li>
+ <li>Фінансування від структур, пов'язаних з рф чи її союзниками</li>
+ <li>Публікація оплаченого контенту без маркування</li>
+ <li>Будь-який вплив рекламодавців на редакційну незалежність</li>
+ </ul>
+ </div>
+ </div>
+</div>
+
+<h2 style="margin-top:14px">Мовна та стилістична політика</h2>
+<table class="no-break">
+ <tr><th>Параметр</th><th>Правило</th><th>Обґрунтування</th></tr>
+ <tr><td>Мова видання</td><td>Виключно українська</td><td>Заповнення нішевого вакууму; ціннісна орієнтація</td></tr>
+ <tr><td>Технічні терміни</td><td>UA термін + EN в дужках при першому згадуванні</td><td>Зрозумілість + SEO-охоплення</td></tr>
+ <tr><td>Стиль</td><td>Аналітичний, без пропаганди та емоцій</td><td>Довіра через об'єктивність</td></tr>
+ <tr><td>Назва агресора</td><td>«рф», «збройні сили рф», «армія рф»</td><td>Деперсоналізація, стандарт укр. медіа</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 24 — Дорожня карта запуску (MVP)
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">10 / Роадмап</span>
+ <span class="ps-page">Стор. 24</span>
+</div>
+
+<h1>10 / Дорожня карта запуску</h1>
+<h2>12-місячний роадмап від підготовки до масштабування</h2>
+
+<table class="no-break">
+ <tr>
+ <th style="width:18%">Фаза</th>
+ <th style="width:10%">Термін</th>
+ <th style="width:37%">Ключові дії</th>
+ <th style="width:20%">Ціль</th>
+ <th style="width:15%">Статус</th>
+ </tr>
+ <tr>
+ <td><strong style="color:var(--sub)">Підготовка</strong></td>
+ <td>Міс. 1–2</td>
+ <td>
+ <ul style="font-size:.78rem;margin:0;padding-left:14px">
+ <li>Реєстрація Telegram-каналу та доменного імені</li>
+ <li>Публікація редакційної політики</li>
+ <li><strong>Customer Discovery: 10–15 інтерв'ю з ЦА</strong> (SOC-аналітики, policy-аналітики think tanks) — валідація платоспроможного попиту та формату</li>
+ <li>Аутрич до 2–3 Defence Tech компаній (BRAVE1-стартапи) — отримати LOI або підтвердження інтересу до нативної інтеграції при X підписниках</li>
+ <li>Буфер 12–16 постів (всі 4 пілони) — 3–4 тижні контенту до публічного запуску</li>
+ <li>Налаштування базової аналітики (TGStat), резервний домен на альтернативному реєстраторі</li>
+ </ul>
+ </td>
+ <td>Технічна готовність до публічного запуску</td>
+ <td style="color:var(--amber)">MVP-ready</td>
+ </tr>
+ <tr>
+ <td><strong style="color:var(--cyan)">Публічний запуск</strong></td>
+ <td>Міс. 3–4</td>
+ <td>
+ <ul style="font-size:.78rem;margin:0;padding-left:14px">
+ <li>Публікації за всіма 4 пілонами</li>
+ <li>Органічне поширення через ЦА (журналісти)</li>
+ <li>Аутрич до early adopters у профільних чатах</li>
+ <li>Перші репости від лідерів думки</li>
+ </ul>
+ </td>
+ <td>200–300 підписників</td>
+ <td style="color:var(--cyan)">Growth</td>
+ </tr>
+ <tr>
+ <td><strong style="color:var(--amber)">Валідація</strong></td>
+ <td>Міс. 5–6</td>
+ <td>
+ <ul style="font-size:.78rem;margin:0;padding-left:14px">
+ <li>Аналіз метрик (пілони, формати, час публікацій)</li>
+ <li>Формат «детальний розбір»</li>
+ <li>Перший публічний донат-запит</li>
+ <li>Cross-promotion з суміжними каналами</li>
+ </ul>
+ </td>
+ <td>500 підписників + перший донат</td>
+ <td style="color:var(--amber)">Validation</td>
+ </tr>
+ <tr>
+ <td><strong style="color:var(--green)">Масштабування</strong></td>
+ <td>Міс. 7–9</td>
+ <td>
+ <ul style="font-size:.78rem;margin:0;padding-left:14px">
+ <li>Запуск сайту + перші лонгріди</li>
+ <li>Нативна реклама (після 1 000 підп.)</li>
+ <li>SEO-оптимізація лонгрідів</li>
+ <li>LinkedIn як B2B-канал</li>
+ </ul>
+ </td>
+ <td>2 000 підписників</td>
+ <td style="color:var(--green)">Scale</td>
+ </tr>
+ <tr>
+ <td><strong style="color:var(--cyan)">Оптимізація</strong></td>
+ <td>Міс. 10–12</td>
+ <td>
+ <ul style="font-size:.78rem;margin:0;padding-left:14px">
+ <li>Аналіз топ-контенту, масштабування форматів</li>
+ <li>Подача грантових заявок (ФОП, редполітика)</li>
+ <li>Підготовка до закритої спільноти (Фаза ІІІ)</li>
+ <li>Систематизація OSINT-бази знань</li>
+ </ul>
+ </td>
+ <td>5 000 підписників / Грант</td>
+ <td style="color:var(--cyan)">Optimize</td>
+ </tr>
+</table>
+
+<div class="card-amber no-break" style="margin-top:14px">
+ <div class="card-title">Критичний шлях: що може зупинити запуск</div>
+ <div class="grid-3" style="gap:12px;margin-top:8px">
+ <div style="font-size:.8rem"><strong style="color:var(--red)">Ризик:</strong> OPSEC-порушення<br><strong>Мітигація:</strong> Чітка редполітика + щоденна самоперевірка перед публікацією</div>
+ <div style="font-size:.8rem"><strong style="color:var(--red)">Ризик:</strong> Відсутність часу (служба)<br><strong>Мітигація:</strong> Буфер постів на 2–3 тижні; мінімальний ритм 2 пости/тиждень</div>
+ <div style="font-size:.8rem"><strong style="color:var(--red)">Ризик:</strong> ER нижче 3%<br><strong>Мітигація:</strong> Pivot формату за даними аналітики на місяці 5–6</div>
+ </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 25 — KPI та система вимірювання
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">10 / Роадмап</span>
+ <span class="ps-page">Стор. 25</span>
+</div>
+
+<h2>KPI та система вимірювання</h2>
+
+<h2>Ключові показники за фазами</h2>
+<table class="no-break">
+ <tr>
+ <th>Метрика</th>
+ <th>MVP (6 міс.)</th>
+ <th>Фаза ІІ (18 міс.)</th>
+ <th>Фаза ІІІ (36 міс.)</th>
+ <th>Джерело</th>
+ </tr>
+ <tr><td>Підписники Telegram</td><td style="color:var(--amber)">500</td><td style="color:var(--cyan)">2 000</td><td style="color:var(--green)">5 000+</td><td>TGStat</td></tr>
+ <tr><td>Engagement Rate (ER)</td><td style="color:var(--amber)">&ge;8%</td><td style="color:var(--cyan)">&ge;6%</td><td style="color:var(--green)">&ge;5%</td><td>TGStat / ручний підрахунок</td></tr>
+ <tr><td>Органічний viral coeff.</td><td style="color:var(--amber)">&ge;1.0</td><td style="color:var(--cyan)">&ge;1.2</td><td style="color:var(--green)">&ge;1.5</td><td>Аналіз репостів</td></tr>
+ <tr><td>Середній reach / пост</td><td style="color:var(--amber)">40–60% підп.</td><td style="color:var(--cyan)">35–50%</td><td style="color:var(--green)">30–45%</td><td>TGStat</td></tr>
+ <tr><td>Трафік на сайт</td><td style="color:var(--sub)">—</td><td style="color:var(--cyan)">500 UV/міс</td><td style="color:var(--green)">3 000+ UV/міс</td><td>Google Analytics</td></tr>
+ <tr><td>Донати (грн/міс)</td><td style="color:var(--amber)">1 000–2 000</td><td style="color:var(--cyan)">5 000–10 000</td><td style="color:var(--green)">20 000–30 000</td><td>Платіжна платформа</td></tr>
+</table>
+
+<h2 style="margin-top:16px">Ритм моніторингу</h2>
+<div class="grid-3 no-break">
+ <div class="card">
+ <div class="card-title" style="color:var(--cyan)">Щотижня</div>
+ <ul style="font-size:.8rem">
+ <li>ER по кожному посту</li>
+ <li>Динаміка нових підписників</li>
+ <li>Топ-3 пости тижня за reach</li>
+ <li>Кількість репостів</li>
+ </ul>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--amber)">Щомісяця</div>
+ <ul style="font-size:.8rem">
+ <li>5 найкращих постів за ER + reach</li>
+ <li>Аналіз найуспішніших пілонів</li>
+ <li>Порівняння з попереднім місяцем</li>
+ <li>Ревізія контент-плану</li>
+ </ul>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--green)">Щокварталу</div>
+ <ul style="font-size:.8rem">
+ <li>Перегляд KPI та цілей</li>
+ <li>Порівняльний аналіз із конкурентами</li>
+ <li>Оцінка монетизації</li>
+ <li>Рішення про pivot або scale</li>
+ </ul>
+ </div>
+</div>
+
+<h2 style="margin-top:14px">Порівняння з ринковим бенчмарком (wave3)</h2>
+<table class="no-break">
+ <tr>
+ <th>Показник</th>
+ <th>Середнє wave3 (31 канал)</th>
+ <th>Топ авторські канали</th>
+ <th>Ціль POLYGON Defence</th>
+ </tr>
+ <tr><td>ER</td><td>3.41%</td><td>3.65% (stanislav_osman)</td><td><strong style="color:var(--cyan)">&ge;8% на старті</strong></td></tr>
+ <tr><td>Analytical %</td><td>3.2%</td><td>9.87% (IT Медіа група)</td><td><strong style="color:var(--cyan)">&ge;15%</strong></td></tr>
+ <tr><td>Depth Score</td><td>6.8</td><td>9.70 (yigal_levin)</td><td><strong style="color:var(--cyan)">&ge;8.0</strong></td></tr>
+ <tr><td>Tech Density</td><td>2.1</td><td>4.2 (cyber-focused)</td><td><strong style="color:var(--cyan)">&ge;4.0</strong></td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 26 — Dual-channel екосистема деталізація
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">11 / Технологічна база</span>
+ <span class="ps-page">Стор. 26</span>
+</div>
+
+<h1>11 / Технологічна база та інструментарій</h1>
+
+<h2>Стек OSINT-інструментів</h2>
+<table class="no-break">
+ <tr><th>Категорія</th><th>Інструменти</th><th>Застосування в POLYGON Defence</th></tr>
+ <tr>
+ <td><strong>Геолокація та картографія</strong></td>
+ <td>Google Earth Pro, Sentinel Hub, SunCalc, Overpass Turbo</td>
+ <td>Верифікація координат подій, аналіз ландшафту, визначення часу за тінями</td>
+ </tr>
+ <tr>
+ <td><strong>Аналіз зображень</strong></td>
+ <td>TinEye, Yandex Images, InVID, FotoForensics</td>
+ <td>Перевірка автентичності фото/відео, пошук першоджерела, аналіз метаданих</td>
+ </tr>
+ <tr>
+ <td><strong>Соціальні мережі</strong></td>
+ <td>TGStat, Telegram Search, Brandwatch, Maltego</td>
+ <td>Моніторинг ворожих каналів, відстеження наративів, аналіз поширення</td>
+ </tr>
+ <tr>
+ <td><strong>Кіберрозвідка</strong></td>
+ <td>Shodan, VirusTotal, MISP, OTX AlienVault</td>
+ <td>Аналіз APT-інфраструктури, верифікація IoC, TTP-аналіз за MITRE ATT&amp;CK</td>
+ </tr>
+ <tr>
+ <td><strong>Архівування</strong></td>
+ <td>Wayback Machine, CachedView, HTTrack</td>
+ <td>Збереження та верифікація первинних джерел для забезпечення доказової бази</td>
+ </tr>
+ <tr>
+ <td><strong>Технічний аналіз</strong></td>
+ <td>FlightAware, MarineTraffic, ADS-B Exchange, Orbitron</td>
+ <td>Трекінг авіації/флоту, супутниковий моніторинг, аналіз переміщень</td>
+ </tr>
+ <tr>
+ <td><strong>SIGINT / Радіочастотний аналіз</strong></td>
+ <td>Signal Identification Wiki (sigidwiki.com), NTIA Frequency Database, WebSDR (websdr.org), RTL-SDR + SDR# / GQRX (~$25 hardware), GlobalTuners</td>
+ <td>Ідентифікація радіосигнатур за відкритими базами, пасивний моніторинг публічного RF-спектру, верифікація частотних діапазонів систем рф за відкритими технічними документами. <em>Обмеження: аналіз публічних та незашифрованих сигналів — не замінює класичний SIGINT</em></td>
+ </tr>
+ <tr>
+ <td><strong>APT-інфраструктура</strong></td>
+ <td>Maltego CE (Community Edition — 500 entities, 12 API calls/день), Shodan, Censys Free, SecurityTrails Free</td>
+ <td>Граф-аналіз зв'язків на рівні публічних IoC та DNS-даних. <strong>Обмеження CE-версії:</strong> для повноцінного APT infra mapping (Sandworm-рівень) потрібна Maltego Pro (~$5K/рік) або партнерство з дослідником, що має ліцензію. Поточний стек покриває верифікацію відомих IoC за відкритими базами MISP / OTX.</td>
+ </tr>
+</table>
+
+<h2 style="margin-top:14px">Технологічний стек платформи</h2>
+<div class="grid-2 no-break">
+ <div class="card">
+ <div class="card-title">Telegram-канал</div>
+ <table style="font-size:.8rem">
+ <tr><td>Платформа</td><td>Telegram (native)</td></tr>
+ <tr><td>Аналітика</td><td>TGStat + вбудована статистика</td></tr>
+ <tr><td>Форматування</td><td>HTML-розмітка Telegram</td></tr>
+ <tr><td>Автопостинг</td><td>Telegra.ph для лонгрідів TG</td></tr>
+ <tr><td>OPSEC</td><td>Два окремі акаунти (особистий / робочий)</td></tr>
+ </table>
+ </div>
+ <div class="card">
+ <div class="card-title">Сайт (база знань)</div>
+ <table style="font-size:.8rem">
+ <tr><td>CMS</td><td>Hugo (static site) або WordPress</td></tr>
+ <tr><td>Хостинг</td><td>VPS або Cloudflare Pages</td></tr>
+ <tr><td>Домен</td><td>polygon-defence.ua або .com</td></tr>
+ <tr><td>SEO</td><td>Yoast / RankMath + Schema.org</td></tr>
+ <tr><td>Аналітика</td><td>Google Analytics 4 + Plausible</td></tr>
+ </table>
+ </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+ PAGE 27 — Висновки
+═══════════════════════════════════════════════════════ -->
+<div class="pdf-page">
+<div class="page-strip">
+ <span class="ps-project">POLYGON Defence — Концепція медіастартапу</span>
+ <span class="ps-section">Висновки</span>
+ <span class="ps-page">Стор. 27</span>
+</div>
+
+<h1>Висновки</h1>
+
+<div class="card-cyan no-break" style="margin-bottom:20px">
+ <div style="font-size:1rem;font-weight:700;color:var(--cyan);margin-bottom:8px">Ключовий висновок</div>
+ <p style="font-size:.88rem;line-height:1.65">Концепція медійного стартапу POLYGON Defence є <strong>обґрунтованим, емпірично верифікованим та економічно доцільним</strong> проєктом. Систематичний аналіз 13 906 публікацій 31 україномовного Telegram-каналу підтвердив структурну порожнечу ніші Defence Tech + кібербезпека + OSINT. Жоден з проаналізованих каналів не відповідає всім п'яти критеріям одночасно.</p>
+</div>
+
+<h2>Виконання шести завдань дослідження</h2>
+<table class="no-break">
+ <tr><th>#</th><th>Завдання</th><th>Ключовий результат</th></tr>
+ <tr>
+ <td>1</td>
+ <td>Теоретичні засади медіаринку</td>
+ <td>Підтверджено: ніші «довгого хвоста» + Creator Economy = теоретична основа для POLYGON Defence</td>
+ </tr>
+ <tr>
+ <td>2</td>
+ <td>Аналіз ніші Defence Tech</td>
+ <td>Ринок $6.8 млрд (KSE Institute, 2025); 137% ріст UAS-сегменту; 800K особовий склад ЗСУ</td>
+ </tr>
+ <tr>
+ <td>3</td>
+ <td>Методологічна база</td>
+ <td>Lean Startup + OSINT = гнучкість у стратегії + безкомпромісність у редполітиці</td>
+ </tr>
+ <tr>
+ <td>4</td>
+ <td>Конкурентний аналіз</td>
+ <td>5 категорій гравців — кожна закриває лише частину потреб; синтетичного продукту немає</td>
+ </tr>
+ <tr>
+ <td>5</td>
+ <td>Емпіричне дослідження wave3</td>
+ <td>31 канал, 13 906 постів, 8 метрик — ніша структурно порожня. Перше відоме кількісне дослідження сегменту.</td>
+ </tr>
+ <tr>
+ <td>6</td>
+ <td>Концепція POLYGON Defence</td>
+ <td>Lean Canvas + фінансова модель ($15 старт) + контент-стратегія (4 пілони) + 12-міс. роадмап</td>
+ </tr>
+</table>
+
+<div class="grid-3 no-break" style="margin-top:16px">
+ <div class="card">
+ <div class="card-title" style="color:var(--cyan)">Наукова новизна</div>
+ <p style="font-size:.8rem">Перше кількісне дослідження україномовного Telegram у ніші Defence Tech. 8-метрична модель скорингу верифікує структурну порожнечу через числовий аналіз.</p>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--amber)">Практичне значення</div>
+ <p style="font-size:.8rem">Готова до впровадження концепція: Lean Canvas, фінансова модель, контент-стратегія, редполітика. POLYGON Defence планується до запуску після захисту.</p>
+ </div>
+ <div class="card">
+ <div class="card-title" style="color:var(--green)">Перспективи</div>
+ <p style="font-size:.8rem">Розширення вибірки; лонгітюдний аналіз динаміки ринку; порівняння з міжнародним сегментом; дослідження монетизаційних моделей нішевих медіа в умовах війни.</p>
+ </div>
+</div>
+
+<div class="card no-break" style="margin-top:16px;border-color:var(--cyan);background:rgba(0,210,255,.04)">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+ <div>
+ <div style="font-size:.85rem;font-weight:700;color:var(--cyan)">POLYGON Defence</div>
+ <div style="font-size:.78rem;color:var(--sub)">Нішеве україномовне авторське медіа</div>
+ </div>
+ <div class="grid-3" style="gap:12px">
+ <div style="text-align:center"><div class="metric-badge" style="background:rgba(0,210,255,.1);color:var(--cyan)">Defence Tech</div></div>
+ <div style="text-align:center"><div class="metric-badge" style="background:rgba(239,68,68,.1);color:var(--red)">Кібербезпека</div></div>
+ <div style="text-align:center"><div class="metric-badge" style="background:rgba(34,197,94,.1);color:var(--green)">OSINT</div></div>
+ </div>
+ <div style="text-align:right;font-size:.78rem;color:var(--sub)">
+ Telegram-канал (MVP)<br>
+ Сайт-база знань (Фаза ІІ)<br>
+ Запуск: 2026
+ </div>
+ </div>
+</div>
+</div>
+
+</body>
+</html>
